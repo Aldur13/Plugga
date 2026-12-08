@@ -2,42 +2,22 @@
 
 **Ny här?** Du behöver en AI-nyckel för att få svaren rättade. Så här skaffar du en gratis Groq-nyckel: [GROQ-NYCKEL.md](GROQ-NYCKEL.md).
 
-## Version 5.6 – språkspel, egna glosor och mobil geografi
+## Version 5.7 – språkverkstad och geografi
 
-- **Egna språklistor.** Skapa ordlistor manuellt med två valfria språk, lägg till ordpar ett i taget och ta bort enskilda ord.
-- **Import / export.** Importera JSON med `name`, `language1`, `language2` och `cards`, eller textfiler med ett `Language 1#Language 2`-par per rad. Exportera egna listor som JSON.
-- **Språkspel.** Träna med glosförhör, Memory, bokstavsspelet Gissa ordet och Ord-race där du byter fil för att köra igenom rätt översättning.
-- **Geografi.** Kartan visas först när quizet startas. Resultatsidan kan gå tillbaka till inställningarna och kartan anpassar sig bättre till små skärmar.
-- **Mobil UI.** Flikar, knappar, gloskort, geografikarta och multiplayerformulär har större tryckytor och mobilanpassade layouter.
-- **Versionsmärkning.** Appens titel, hörnmärke och skript visar v5.6.
-
-### Språkimport – JSON-format
-
-```json
-{
-  "name": "Djur",
-  "language1": "Svenska",
-  "language2": "Tyska",
-  "cards": [
-    { "language1": "apa", "language2": "Affe" },
-    { "language1": "katt", "language2": "Katze" }
-  ]
-}
-```
-
-Det går även att importera en enkel textfil:
-
-```text
-apa#Affe
-katt#Katze
-hund#Hund
-```
+- **Språk som egen, synlig del.** Skapa ordlistor manuellt eller importera TXT/JSON. TXT-format: `Språk 1#Språk 2` följt av en ord-/översättningsrad per rad. JSON kan innehålla `words`, `cards`, `entries` eller ett paket med `decks`.
+- **Fyra sätt att öva.** Skrivövning, Gissa ordet, Memory och Ord-race använder den valda ordlistan. Memory och ordspelen registrerar träningsresultat.
+- **AI-språklärare.** Tutor använder appens redan konfigurerade AI-leverantör och API-inställning. Det ingår ingen ny gratis AI-nyckel; utan konfiguration visas ett tydligt felmeddelande.
+- **Uttalsträning.** Webbläsarens SpeechRecognition kan transkribera ett sagt ord. Poängen jämför transkriberad text med facit och är inte en akustisk eller fonetisk uttalsbedömning. Webbläsare och mikrofonbehörigheter varierar.
+- **Språkduell.** Rumskod, värd och deltagare via Supabase Realtime; högst 20 deltagare. Kräver konfigurerad Supabase och att värdens sida är öppen under matchen.
+- **Språksynk.** Ordlistor och träningsresultat följer med befintlig Plugga-kontosynk. Logga in med samma konto på en annan enhet. Äldre appversioner känner inte till dessa fält; använd v5.7 på enheter som ska synka språkdata.
+- **Geografi.** Kartan döljs i inställningsvyn och visas först när en solo- eller multiplayeromgång startat.
+- **Mobil.** Responsiva språkformulär, spelrutor och touchanpassade kontroller.
 
 ## Version 5.5 – live inlämningsstatus och öppna AI-bedömningar
 
 - **Svarsrutor i Tävla.** Varje deltagare visas som en liten rundad rektangel. Den är grå tills värden har tagit emot ett ifyllt, låst svar och blir då grön. Statusen uppdateras live och skickas även med vid återanslutning. I laglägen blir lagets rutor gröna först när alla lagmedlemmar har godkänt det gemensamma svaret.
 - **AI-domarnas motiveringar.** När flera domare ger olika poäng kan alla i matchen öppna respektive domares poäng, motivering, kommentar och noterade sakfel för de berörda svaren. Vid stor oenighet visas även överdomarens bedömning. API-nycklar och tekniska API-loggar skickas inte till deltagarna.
-- **Enhetlig versionsmärkning.** Appens titel, hörnmärke och lokala skript visar v5.5.
+- **Enhetlig versionsmärkning.** I 5.5-versionen synkades appens titel, hörnmärke och lokala skript till samma versionsnummer.
 
 ## Tillägg efter 5.2 – Geografi, loggvy och stabilare anslutning
 
@@ -508,3 +488,38 @@ ett anslutningsfel i stället för att låtsas att en pollingreserv finns.
 ### Tävla: avgränsning för poäng och lag
 
 Tävla behåller rundpoäng, matchresultat och tillfälliga lag i den enskilda matchen. Det finns ingen separat långsiktig ranking: inga Elo- eller spelarbetyg, divisioner, placeringsmatcher, globala topplistor, säsonger eller permanenta lagrankningar.
+
+## v5.7 — Språk, uttal och språkdueller
+
+Öppna huvudfliken **Språk** i Plugga. Där finns nu knapparna **Skapa språklista** och **Importera TXT / JSON** direkt på startsidan. Egna listor kan innehålla upp till 200 ord vardera.
+
+TXT-format (en rad per ordpar):
+
+```text
+Language 1#Language 2
+apa#Affe
+hund#Hund
+katt#Katze
+```
+
+JSON-format:
+
+```json
+{
+  "name": "Tyska",
+  "language1": "Svenska",
+  "language2": "Tyska",
+  "words": [
+    { "a": "apa", "b": "Affe" },
+    { "a": "hund", "b": "Hund" }
+  ]
+}
+```
+
+Varje egen lista har skrivövning, Gissa ordet, Memory, Ord-race, Uttalsträning, AI-lärare och Språkduell. AI-läraren använder den AI-leverantör och nyckel som redan konfigurerats under Plugga → AI. Uttalsträning använder webbläsarens Speech Recognition när den finns; poängen är en textmatchning av transkriptionen, inte en fonetisk analys. Mikrofonen kräver webbläsarbehörighet och taligenkänningen kan använda webbläsarens externa taligenkänningstjänst.
+
+Språkduell använder projektets befintliga Supabase Realtime-konfiguration. Värden måste hålla sidan öppen, och alla spelare behöver internetanslutning. Den som skapar rummet väljer ordlistan och kontrollerar rättningen. Det är en lättviktig live-match, inte ett permanent matcharkiv.
+
+Egna språklistor och träningsresultat sparas lokalt. För synk mellan enheter behöver eleven logga in på samma Plugga-konto på varje enhet. v5.7 lägger till `sprak-v57-decks` och `sprak-v57-progress` i den befintliga JSON-baserade `progress`-synken; ingen ny SQL-tabell behövs. Använd v5.7 på alla enheter för att undvika att äldre klienter skriver bort de nya fälten.
+
+Geografi: kartan visas först efter att ett quiz eller en multiplayer-match startat. **Ändra inställningar** återgår till startläget och döljer kartan igen.

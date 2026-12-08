@@ -66,7 +66,7 @@ test('progress is broadcast from the host with the current round number', () => 
 });
 
 test('the main page loads the status helper and carries progress through round and reconnect messages', () => {
-  assert.match(page, /flashcards-v55-tournament-status\.js\?v=5\.6-/);
+  assert.match(page, /flashcards-v55-tournament-status\.js\?v=5\.7-/);
   assert.match(page, /players:T\.progressPlayers/);
   assert.match(page, /players:tProgressData\(\)/);
   assert.match(page, /tSkickaProgress\(\);tKollaKlar\(\)/);

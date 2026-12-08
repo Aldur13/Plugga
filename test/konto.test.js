@@ -214,7 +214,7 @@ test('lokal ändring pushas efter fördröjning (debounce) med rätt format', as
   a.answer(7, E(2, 3, 1)); a.answer(7, E(3, 4, 1)); assert.match(a.w.document.getElementById('molnStatus').textContent, /sparas strax/);
   const n0 = srv.log.filter(x => x.startsWith('PATCH')).length; await sleep(250);
   assert.strictEqual(srv.log.filter(x => x.startsWith('PATCH')).length, n0 + 1, 'två sparningar ska bli en skrivning');
-  assert.deepStrictEqual(cloud(srv, u).stats[7], E(3, 4, 1)); assert.strictEqual(cloud(srv, u).v, 1);
+  assert.deepStrictEqual(cloud(srv, u).stats[7], E(3, 4, 1)); assert.strictEqual(cloud(srv, u).v, 2);
 });
 test('ny enhet hämtar molnets progress och bevarar sitt eget', async () => {
   const srv = new Srv(); const u = srv.addUser('a@b.se', 'hemligt-lösen-1');
@@ -381,10 +381,16 @@ test('flytta in progress från Min profil: sammanslagning, Min profil orörd, mo
   const srv = new Srv(); const u = srv.addUser('a@b.se', 'hemligt-lösen-1');
   const gam = JSON.stringify({ 1: E(2, 2, 0), 2: E(1, 1, 0), 5: E(4, 8, 2) });
   const A = await loginUi(srv, 'a@b.se', 'hemligt-lösen-1', { store: { 'flodkulturer-v1': gam } });
+  const pid = A.dump()['jk-profil'];
+  A.w.localStorage.setItem('sprak-v57-decks:'+pid, JSON.stringify([{id:'keepdeck',name:'Franska',language1:'Svenska',language2:'Franska',words:[{id:'w1',a:'hej',b:'bonjour',aliases:[]}],createdAt:'2026-12-08T08:00:00.000Z',updatedAt:'2026-12-08T08:00:00.000Z',deleted:false}]));
+  A.w.localStorage.setItem('sprak-v57-progress:'+pid, JSON.stringify({keepdeck:{seen:4,correct:3,streak:2,updatedAt:'2026-12-08T08:01:00.000Z'}}));
   A.answer(2, E(3, 6, 1)); A.answer(3, E(1, 1, 0)); await sleep(200);
   A.openPanel(); assert.ok(A.w.document.getElementById('kFlytta')); A.click('kFlytta'); await sleep(300);
   const s = A.stats(); assert.deepStrictEqual(s[1], E(2, 2, 0)); assert.deepStrictEqual(s[2], E(3, 6, 1)); assert.ok(s[3]); assert.deepStrictEqual(s[5], E(4, 8, 2));
   assert.deepStrictEqual(Object.keys(cloud(srv, u).stats).sort(), ['1', '2', '3', '5']); assert.strictEqual(A.dump()['flodkulturer-v1'], gam);
+  assert.equal(JSON.parse(A.dump()['sprak-v57-decks:'+pid])[0].id,'keepdeck');
+  assert.equal(JSON.parse(A.dump()['sprak-v57-progress:'+pid]).keepdeck.correct,3);
+  assert.equal(cloud(srv,u).languageDecks[0].id,'keepdeck');
   assert.match(A.box(), /flyttades in/);
 });
 test('e-post och namn visas som text, aldrig som HTML', async () => {
@@ -395,6 +401,37 @@ test('e-post och namn visas som text, aldrig som HTML', async () => {
 });
 test('inga hemligheter i klienten och bara publik nyckel skickas', async () => {
   assert.ok(!/service_role|sb_secret|eyJhbGci/.test(KONTO + HTML)); assert.ok(/sb_publishable_ddSZGY39k1X_Uabm9cIs0Q_m7J90yry/.test(KONTO));
+});
+
+
+test('språklistor och språkprogress synkas till molnet och hämtas på en annan enhet', async () => {
+  const srv = new Srv(); const u = srv.addUser('sprak@x.se', 'hemligt-lösen-1');
+  const A = await loginUi(srv, 'sprak@x.se', 'hemligt-lösen-1');
+  const pid = A.dump()['jk-profil'];
+  const deck = [{id:'deck1',name:'Franska',language1:'Svenska',language2:'Franska',words:[{id:'word1',a:'hej',b:'bonjour',aliases:[]}],createdAt:'2026-12-08T08:00:00.000Z',updatedAt:'2026-12-08T08:00:00.000Z',deleted:false}];
+  const progress = {deck1:{seen:12,correct:9,streak:4,updatedAt:'2026-12-08T08:01:00.000Z'}};
+  A.w.localStorage.setItem('sprak-v57-decks:'+pid, JSON.stringify(deck));
+  A.w.localStorage.setItem('sprak-v57-progress:'+pid, JSON.stringify(progress));
+  await A.sync(); await sleep(120);
+  assert.deepStrictEqual(cloud(srv,u).languageDecks[0].words[0], {id:'word1',a:'hej',b:'bonjour',aliases:[]});
+  assert.deepStrictEqual(cloud(srv,u).languageProgress.deck1, progress.deck1);
+  const B = boot(srv, {store:A.dump(), sess:A.sdump()}); await sleep(260);
+  const localB = B.dump();
+  assert.deepStrictEqual(JSON.parse(localB['sprak-v57-decks:'+pid]), deck);
+  assert.deepStrictEqual(JSON.parse(localB['sprak-v57-progress:'+pid]), progress);
+  assert.deepStrictEqual(B.errors, []);
+});
+
+test('stale language progress on another device cannot lower saved study totals', async () => {
+  const srv = new Srv(); const u = srv.addUser('sprak2@x.se', 'hemligt-lösen-1');
+  const A = await loginUi(srv, 'sprak2@x.se', 'hemligt-lösen-1');
+  const pid = A.dump()['jk-profil'];
+  A.w.localStorage.setItem('sprak-v57-progress:'+pid, JSON.stringify({deck1:{seen:20,correct:15,streak:6,updatedAt:'2026-12-08T08:00:00.000Z'}}));
+  await A.sync(); await sleep(100);
+  const B = boot(srv,{store:A.dump(),sess:A.sdump()}); await sleep(240);
+  B.w.localStorage.setItem('sprak-v57-progress:'+pid, JSON.stringify({deck1:{seen:7,correct:3,streak:1,updatedAt:'2026-12-08T09:00:00.000Z'}}));
+  await B.sync(); await sleep(120);
+  assert.deepStrictEqual(cloud(srv,u).languageProgress.deck1, {seen:20,correct:15,streak:6,updatedAt:'2026-12-08T09:00:00.000Z'});
 });
 
 (async () => {

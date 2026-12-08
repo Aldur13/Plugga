@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '5.6';
+  const VERSION = '5.7';
   const LS_DAILY = 'flashcards-v41-daily';
   const LS_SETTINGS = 'flashcards-v41-settings';
   const LS_HISTORY = 'flashcards-v41-history';

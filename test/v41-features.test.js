@@ -10,7 +10,7 @@ const migration = fs.readFileSync(path.join(root, 'supabase', 'v4.1-match-histor
 
 test('v4.1 add-on is loaded and exposes the current version badge', () => {
   assert.match(app, /<script src="flashcards-v41\.js(?:\?[^\"]*)?"><\/script>/);
-  assert.match(addon, /const VERSION = '5\.6'/);
+  assert.match(addon, /const VERSION = '5\.7'/);
   assert.match(addon, /badge\.textContent='Flashcards v'\+VERSION/);
   assert.ok(app.indexOf('flashcards-v55-tournament-status.js?') > app.indexOf('flashcards-v49-writing.js?'));
 });

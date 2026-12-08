@@ -1,4 +1,4 @@
-/* Flashcards v5.6 – stabilitet och fusksäkring för Tävla.
+/* Flashcards v5.5 – stabilitet och fusksäkring för Tävla.
    Ligger sist och rör inte den befintliga spellogiken:
    1. Svarsrutan i Tävla (#tSvar) går inte att klistra in eller dra in text i.
    2. Skärmen hålls tänd under en pågående match så att mobiler inte somnar och tappar anslutningen.
@@ -6,13 +6,13 @@
 (function () {
   'use strict';
 
-  window.FLASHCARDS_VERSION = '5.6';
+  window.FLASHCARDS_VERSION = '5.7';
 
   // Allt ska visa samma version, även om en äldre fil skulle skriva över märket.
   const stampVersion = () => {
     const badge = document.getElementById('v41-badge');
-    if (badge) badge.textContent = 'Flashcards v5.6';
-    document.title = 'Flashcards v5.6 — plugga och tävla';
+    if (badge) badge.textContent = 'Flashcards v5.7';
+    document.title = 'Flashcards v5.7 — plugga, tävla och skriv';
   };
   stampVersion();
   setTimeout(stampVersion, 1500);

@@ -1,4 +1,4 @@
-name: Package Flashcards ZIP
+name: Package Plugga ZIP
 
 on:
   push:
@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Create complete source ZIP
         run: |
-          zip -r Plugga-v5.6.zip . -x ".git/*"
+          zip -r Plugga-v5.7.zip . -x ".git/*"
       - name: Upload source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Plugga-v5.6
-          path: Plugga-v5.6.zip
+          name: Plugga-v5.7
+          path: Plugga-v5.7.zip
           if-no-files-found: error
           retention-days: 30

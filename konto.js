@@ -45,7 +45,7 @@
   window.KONTO_SITE = CFG.site;
 
   var SES = 'jk-konto';
-  var BAS = ['flodkulturer-v1', 'flod-amnen', 'glosor-set'];
+  var BAS = ['flodkulturer-v1', 'flod-amnen', 'glosor-set', 'sprak-v57-decks', 'sprak-v57-progress'];
   var UID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   /* ── små hjälpare ───────────────────────────────────────────────────────── */
@@ -135,9 +135,49 @@
     if (typeof g.rikt === 'string' && /^[a-z]{2}$/.test(g.rikt)) o.rikt = g.rikt;
     return o;
   }
+  function rensaLanguageDecks(input) {
+    if (!Array.isArray(input)) return [];
+    var out = [], ids = {}, totalWords = 0;
+    for (var i = 0; i < input.length && out.length < 12; i++) {
+      var d = input[i];
+      if (!d || typeof d !== 'object' || Array.isArray(d)) continue;
+      var id = ren(d.id || '', 48);
+      if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || ids[id]) continue;
+      var words = [];
+      if (Array.isArray(d.words)) for (var j = 0; j < d.words.length && words.length < 200 && totalWords < 1200; j++) {
+        var w = d.words[j];
+        if (!w || typeof w !== 'object' || Array.isArray(w)) continue;
+        var a = ren(w.a || '', 120).trim(), b = ren(w.b || '', 120).trim();
+        if (!a || !b) continue;
+        var wid = ren(w.id || ('w' + j), 40);
+        var aliases = Array.isArray(w.aliases) ? w.aliases.slice(0, 5).map(function (x) { return ren(x, 120).trim(); }).filter(Boolean) : [];
+        words.push({ id: wid, a: a, b: b, aliases: aliases }); totalWords++;
+      }
+      if (!words.length && d.deleted !== true) continue;
+      ids[id] = true;
+      out.push({ id: id, name: ren(d.name || 'Min ordlista', 60), language1: ren(d.language1 || 'Språk 1', 40),
+        language2: ren(d.language2 || 'Språk 2', 40), words: words,
+        createdAt: ren(d.createdAt || '', 40), updatedAt: ren(d.updatedAt || '', 40), deleted: d.deleted === true });
+    }
+    /* Keep account progress below Supabase's 500 KB row cap. */
+    while (JSON.stringify(out).length > 350000 && out.length) out.pop();
+    return out;
+  }
+  function rensaLanguageProgress(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
+    var out = {}, keys = Object.keys(input).slice(0, 100);
+    keys.forEach(function (id) {
+      if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id)) return;
+      var p = input[id]; if (!p || typeof p !== 'object' || Array.isArray(p)) return;
+      out[id] = { seen: heltal(p.seen, 0, 100000), correct: heltal(p.correct, 0, 100000),
+        streak: heltal(p.streak, 0, 10000), updatedAt: ren(p.updatedAt || '', 40) };
+    });
+    return out;
+  }
   function rensaData(d) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) d = {};
-    return { v: 1, stats: rensaStats(d.stats), amnen: rensaAmnen(d.amnen), gset: rensaGset(d.gset) };
+    return { v: 2, stats: rensaStats(d.stats), amnen: rensaAmnen(d.amnen), gset: rensaGset(d.gset),
+      languageDecks: rensaLanguageDecks(d.languageDecks), languageProgress: rensaLanguageProgress(d.languageProgress) };
   }
 
   /* ── lokalt läge ────────────────────────────────────────────────────────── */
@@ -148,7 +188,9 @@
       v: 1,
       stats: rensaStats(st),
       amnen: rensaAmnen(lasJSON(pk('flod-amnen'))),
-      gset: rensaGset(lasJSON(pk('glosor-set')))
+      gset: rensaGset(lasJSON(pk('glosor-set'))),
+      languageDecks: rensaLanguageDecks(lasJSON(pk('sprak-v57-decks'))),
+      languageProgress: rensaLanguageProgress(lasJSON(pk('sprak-v57-progress')))
     };
   }
   function tillampa(m) {
@@ -160,6 +202,8 @@
       var nu = rensaGset(lasJSON(pk('glosor-set'))) || {};
       LS.set(pk('glosor-set'), JSON.stringify(Object.assign({}, nu, m.gset)));
     }
+    LS.set(pk('sprak-v57-decks'), JSON.stringify(rensaLanguageDecks(m.languageDecks)));
+    LS.set(pk('sprak-v57-progress'), JSON.stringify(rensaLanguageProgress(m.languageProgress)));
     try { if (typeof statView === 'function') statView(); } catch (e) { /* inget */ }
     try { if (typeof regView === 'function') regView(); } catch (e) { /* inget */ }
   }
@@ -200,8 +244,39 @@
     if (sc === sb) return l;
     return l != null ? l : c; /* båda har ändrat: den här enhetens val */
   }
+  function mergeVersionedList(localItems, cloudItems, baseItems) {
+    var lm = {}, cm = {}, bm = {}, out = [];
+    (localItems || []).forEach(function (x) { if (x && x.id) lm[x.id] = x; });
+    (cloudItems || []).forEach(function (x) { if (x && x.id) cm[x.id] = x; });
+    (baseItems || []).forEach(function (x) { if (x && x.id) bm[x.id] = x; });
+    var ids = {};
+    Object.keys(lm).concat(Object.keys(cm), Object.keys(bm)).forEach(function (id) { ids[id] = true; });
+    Object.keys(ids).forEach(function (id) {
+      var l = lm[id], c = cm[id], base = bm[id], chosen = null;
+      if (l && c) chosen = byTimeSafe(l, c) >= 0 ? l : c;
+      else if (l && !c) chosen = (!base || JSON.stringify(l) !== JSON.stringify(base)) ? l : null;
+      else if (c && !l) chosen = (!base || JSON.stringify(c) !== JSON.stringify(base)) ? c : null;
+      if (chosen) out.push(chosen);
+    });
+    return out.slice(0, 12);
+  }
+  function byTimeSafe(a, b) {
+    var ta = Date.parse(a && a.updatedAt || '') || 0, tb = Date.parse(b && b.updatedAt || '') || 0;
+    return ta - tb;
+  }
+  function mergeProgress(localMap, cloudMap) {
+    var out = {}, keys = Object.keys(localMap || {}).concat(Object.keys(cloudMap || {}));
+    keys.forEach(function (id) {
+      var l = localMap && localMap[id], c = cloudMap && cloudMap[id];
+      if (!l) out[id] = c;
+      else if (!c) out[id] = l;
+      else out[id] = { seen: Math.max(l.seen || 0, c.seen || 0), correct: Math.max(l.correct || 0, c.correct || 0),
+        streak: Math.max(l.streak || 0, c.streak || 0), updatedAt: (Date.parse(l.updatedAt || '') || 0) >= (Date.parse(c.updatedAt || '') || 0) ? l.updatedAt : c.updatedAt };
+    });
+    return rensaLanguageProgress(out);
+  }
   function slaIhop(l, c, b) {
-    var ut = { v: 1, stats: {}, amnen: null, gset: null };
+    var ut = { v: 2, stats: {}, amnen: null, gset: null, languageDecks: [], languageProgress: {} };
     var ids = {};
     Object.keys(l.stats).forEach(function (k) { ids[k] = 1; });
     Object.keys(c.stats).forEach(function (k) { ids[k] = 1; });
@@ -211,6 +286,8 @@
     });
     ut.amnen = valjInst(l.amnen, c.amnen, b ? b.amnen : null, !!b);
     ut.gset = valjInst(l.gset, c.gset, b ? b.gset : null, !!b);
+    ut.languageDecks = mergeVersionedList(l.languageDecks, c.languageDecks, b ? b.languageDecks : null);
+    ut.languageProgress = mergeProgress(l.languageProgress, c.languageProgress);
     return ut;
   }
   function lasBas(uid) {
@@ -583,7 +660,8 @@
     if (!confirm('Flytta in progress från Min profil till kontot? Min profil ligger kvar som den är. Inget skrivs över: för varje fråga behålls den du övat mest.')) return;
     var gam = rensaStats(lasJSON('flodkulturer-v1'));
     var nu = lokal();
-    var ny = { v: 1, stats: {}, amnen: nu.amnen || rensaAmnen(lasJSON('flod-amnen')), gset: nu.gset };
+    var ny = { v: 2, stats: {}, amnen: nu.amnen || rensaAmnen(lasJSON('flod-amnen')), gset: nu.gset,
+      languageDecks: nu.languageDecks, languageProgress: nu.languageProgress };
     var ids = {}, n = 0;
     Object.keys(nu.stats).forEach(function (k) { ids[k] = 1; });
     Object.keys(gam).forEach(function (k) { ids[k] = 1; });
