@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a31">
+  <meta name="description" content="Plugga geografi på en interaktiv karta. Träna länder, huvudstäder, städer och regioner – själv eller med multiplayer.">
+  <title>Plugga v5.8 — Geografi</title>
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="assets/styles.css?v=5.8-20261208">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Plugga Geografi startsida">
+      <span class="brand-mark">P<span>·</span></span>
+      <span class="brand-copy"><strong>PLUGGA</strong><small>GEOGRAFI</small></span>
+    </a>
+    <nav class="topnav" aria-label="Huvudmeny">
+      <button class="nav-item active" data-view="play">Spela</button>
+      <button class="nav-item" data-view="multiplayer">Multiplayer</button>
+      <button class="nav-item" data-view="about">Om läget</button>
+    </nav>
+    <div class="topbar-right"><span class="online-dot"></span><span id="connection-label">Kartor laddas</span><span class="version-pill">PLUGGA v5.8</span></div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">LÄR DIG GENOM ATT HITTA</p>
+        <h1>Världen ligger <span>framför dig.</span></h1>
+        <p class="intro-copy">Sätt markören så nära rätt plats som möjligt. Ju närmare du är, desto fler poäng får du.</p>
+      </div>
+      <div class="quick-stats">
+        <div><strong id="stat-best">0</strong><span>Bästa poäng</span></div>
+        <div><strong id="stat-played">0</strong><span>Spelade rundor</span></div>
+      </div>
+    </section>
+
+    <section id="view-play" class="view active">
+      <div class="game-layout">
+        <aside class="control-panel">
+          <div class="panel-kicker"><span class="kicker-icon">◎</span> KARTQUIZ</div>
+          <h2>Välj din utmaning</h2>
+          <p class="muted">Anpassa kartan och börja spela.</p>
+
+          <label class="field-label" for="player-name">Ditt namn</label>
+          <input id="player-name" class="text-input" maxlength="18" autocomplete="nickname" value="Spelare" placeholder="Skriv ditt namn">
+
+          <label class="field-label">Vad vill du träna?</label>
+          <div class="mode-grid" id="mode-grid">
+            <button class="mode-option selected" data-mode="countries"><span>▦</span><b>Länder</b><small>Hitta rätt land</small></button>
+            <button class="mode-option" data-mode="capitals"><span>⌂</span><b>Huvudstäder</b><small>Hitta huvudstaden</small></button>
+            <button class="mode-option" data-mode="cities"><span>⌖</span><b>Städer</b><small>Hitta staden</small></button>
+            <button class="mode-option" data-mode="regions"><span>▤</span><b>Regioner</b><small>Län och delstater</small></button>
+          </div>
+
+          <label class="field-label" for="map-scope">Karta</label>
+          <select id="map-scope" class="select-input">
+            <option value="world">Hela världen</option><option value="Europe">Europa</option><option value="Sweden">Sverige</option><option value="North America">Nordamerika</option><option value="Africa">Afrika</option><option value="Asia">Asien</option><option value="South America">Sydamerika</option><option value="Oceania">Oceanien</option>
+          </select>
+
+          <label class="field-label" for="solo-game-mode">Spelläge</label>
+          <select id="solo-game-mode" class="select-input"><option value="standard">Standard</option><option value="survival">Survival · 3 liv</option><option value="endless">Endless · spela så länge du vill</option><option value="timed">Timed · samla poäng mot klockan</option></select>
+          <div class="two-fields">
+            <div><label class="field-label" for="round-count">Antal frågor</label><select id="round-count" class="select-input"><option value="5">5 rundor</option><option value="10" selected>10 rundor</option><option value="15">15 rundor</option></select></div>
+            <div><label class="field-label" for="round-time">Tid per fråga</label><select id="round-time" class="select-input"><option value="15">15 sek</option><option value="30" selected>30 sek</option><option value="45">45 sek</option><option value="60">60 sek</option></select></div>
+          </div>
+          <div id="solo-total-time-wrap" class="hidden"><label class="field-label" for="solo-total-time">Total speltid</label><select id="solo-total-time" class="select-input"><option value="60">1 minut</option><option value="90">1,5 minut</option><option value="120" selected>2 minuter</option><option value="180">3 minuter</option><option value="300">5 minuter</option></select></div>
+          <button id="start-solo" class="primary-button">Starta quiz <span>→</span></button>
+          <div class="panel-footer"><span class="tiny-shield">◆</span> Dina resultat sparas på den här enheten.</div>
+        </aside>
+
+        <section class="map-column">
+          <div id="multi-game-banner" class="multi-banner hidden"></div>
+          <div class="question-card">
+            <div class="question-main">
+              <div class="round-line"><span class="live-tag"><i></i> SOLO</span><span id="round-label">Redo när du är</span></div>
+              <h2 id="question-title">Var ligger <span>Japan?</span></h2>
+              <p id="question-subtitle">Tryck på kartan för att placera din markör.</p>
+            </div>
+            <div class="timer-block"><div class="timer-ring" id="timer-ring"><strong id="timer-value">—</strong><small>SEK</small></div></div>
+          </div>
+          <div class="map-card">
+            <div class="map-topline"><div><span class="map-label">INTERAKTIV KARTA</span><span id="scope-label" class="scope-label">Hela världen</span></div><div class="map-tools"><button id="reset-map" class="tool-button" title="Visa hela kartan">↗ <span>Återställ vy</span></button></div></div>
+            <div id="map" aria-label="Interaktiv karta där du placerar din gissning"></div>
+            <div class="map-legend"><span><i class="legend-dot guess-dot"></i> Din gissning</span><span><i class="legend-dot target-dot"></i> Rätt plats</span><span id="map-instruction">Välj ett läge och starta för att spela</span></div>
+          </div>
+          <div id="feedback-card" class="feedback-card hidden" aria-live="polite">
+            <div class="feedback-result"><span id="feedback-icon">✦</span><div><strong id="feedback-title">Bra försök!</strong><small id="feedback-detail">Du var nära.</small></div></div>
+            <div class="score-total"><strong id="feedback-score">0</strong><small>POÄNG</small></div>
+            <button id="next-question" class="next-button">Nästa fråga →</button><button id="end-solo" class="next-button hidden">Avsluta →</button>
+          </div>
+          <div id="solo-summary" class="summary-card hidden"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-multiplayer" class="view">
+      <div class="multi-heading"><div><p class="eyebrow">SPEL MED VÄNNER</p><h2>Vem känner världen bäst?</h2><p class="muted">Skapa ett rum eller gå med med en spelkod. Alla spelar på samma karta och tävlar på tid.</p></div><div class="multi-badge">⚡ LIVE-MATCH</div></div>
+      <div class="multi-grid">
+        <article class="multi-card create-card"><div class="multi-icon">✚</div><h3>Skapa match</h3><p>Du blir värd och styr rundorna. Dela koden med de andra spelarna.</p><label class="field-label" for="host-name">Ditt spelarnamn</label><input id="host-name" class="text-input" maxlength="18" value="Värd" placeholder="Ditt namn"><label class="field-label" for="multi-mode">Vad vill ni träna?</label><select id="multi-mode" class="select-input"><option value="countries">Länder</option><option value="capitals">Huvudstäder</option><option value="cities">Städer</option><option value="regions">Regioner</option></select><label class="field-label" for="multi-game-mode">Tävlingsläge</label><select id="multi-game-mode" class="select-input"><option value="standard">Standard</option><option value="survival">Survival · 3 liv</option><option value="endless">Endless · utan rundgräns</option><option value="timed">Timed · tidsbegränsad match</option></select><div id="multi-total-time-wrap" class="hidden"><label class="field-label" for="multi-total-time">Total speltid</label><select id="multi-total-time" class="select-input"><option value="60">1 minut</option><option value="90">1,5 minut</option><option value="120" selected>2 minuter</option><option value="180">3 minuter</option><option value="300">5 minuter</option></select></div><label class="field-label" for="multi-scope">Karta</label><select id="multi-scope" class="select-input"><option value="world">Hela världen</option><option value="Europe">Europa</option><option value="Sweden">Sverige</option><option value="North America">Nordamerika</option><option value="Africa">Afrika</option><option value="Asia">Asien</option><option value="South America">Sydamerika</option><option value="Oceania">Oceanien</option></select><div class="two-fields"><div><label class="field-label" for="multi-rounds">Rundor</label><select id="multi-rounds" class="select-input"><option>5</option><option selected>10</option><option>15</option></select></div><div><label class="field-label" for="multi-time">Sekunder</label><select id="multi-time" class="select-input"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div></div><button id="create-room" class="primary-button">Skapa rum <span>→</span></button><div class="fine-print">Värdens flik måste vara öppen under hela matchen.</div></article>
+        <article class="multi-card join-card"><div class="multi-icon join-icon">⇥</div><h3>Gå med i match</h3><p>Fyll i spelkoden som värden har delat med dig.</p><label class="field-label" for="join-name">Ditt spelarnamn</label><input id="join-name" class="text-input" maxlength="18" value="Spelare" placeholder="Ditt namn"><label class="field-label" for="join-code">Spelkod</label><input id="join-code" class="text-input code-input" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters"><button id="join-room" class="secondary-button">Gå med i rum <span>→</span></button><div class="fine-print">Ingen registrering krävs. En kod räcker.</div></article>
+      </div>
+      <div id="multi-status" class="status-card hidden" aria-live="polite"></div>
+      <div id="multi-lobby" class="lobby-card hidden"></div>
+    </section>
+
+    <section id="view-about" class="view about-view">
+      <p class="eyebrow">SÅ FUNGERAR DET</p><h2>En karta. En gissning. Upp till 1 000 poäng.</h2>
+      <div class="about-grid"><article><span>01</span><h3>Välj vad du vill lära dig</h3><p>Träna på länder, huvudstäder, stora städer och regioner som svenska län, amerikanska delstater och tyska förbundsländer.</p></article><article><span>02</span><h3>Sätt markören</h3><p>Klicka på kartan där du tror att platsen ligger. Appen räknar avståndet mellan din gissning och den valda referenspunkten.</p></article><article><span>03</span><h3>Samla poäng</h3><p>Varje gissning ger mellan 1 och 1 000 poäng. Ju närmare du kommer, desto högre blir resultatet.</p></article></div>
+      <div class="about-note"><strong>Om kartorna</strong><p>Landgränser kommer från Natural Earth via World Atlas. Bakgrundskartan använder OpenStreetMap. Platskoordinater är ungefärliga utbildningsreferenser; poäng sätts efter avstånd till referenspunkten, inte efter officiella gränsmätningar.</p></div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>PLUGGA · GEOGRAFI</span><span>Utforska världen, en plats i taget.</span><span>© 2026</span></footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="assets/felsok-logg.js?v=5.8-20261208"></script>
+  <script src="assets/geo-data.js?v=5.8-20261208"></script>
+  <script src="assets/app.js?v=5.8-20261208"></script>
+</body>
+</html>
