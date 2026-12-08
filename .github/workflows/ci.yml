@@ -48,6 +48,7 @@ jobs:
           node --check flashcards-v48-stability.js
           node --check flashcards-v49-writing.js
           node --check flashcards-v55-tournament-status.js
+          node --check flashcards-v58-tavla.js
           node --check sprak-v57.js
           node --check geografi/assets/app.js
           node --check geografi/assets/felsok-logg.js

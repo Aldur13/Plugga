@@ -1,4 +1,4 @@
-/* Plugga v5.7 — language decks, AI tutor, speech practice and realtime language rooms. */
+/* Plugga v5.8 — language decks, AI tutor, speech practice and realtime language rooms. */
 (function () {
   'use strict';
 
@@ -215,7 +215,7 @@
   if (!document.getElementById('p57-style')) { const style=document.createElement('style');style.id='p57-style';style.textContent=STYLE;document.head.appendChild(style); }
 
   function root(html) { if(recognition){try{recognition.abort();}catch(_){}recognition=null;} $('modSprak').innerHTML = `<div id="p57-root">${html}</div>`; }
-  function topBack(title, subtitle) { return `<div class="p57-card"><div class="p57-row"><button data-action="home">← Språk</button><span class="p57-tag">Plugga v5.7</span></div><h2 style="margin-top:12px">${esc(title)}</h2>${subtitle?`<p class="p57-muted">${esc(subtitle)}</p>`:''}</div>`; }
+  function topBack(title, subtitle) { return `<div class="p57-card"><div class="p57-row"><button data-action="home">← Språk</button><span class="p57-tag">Plugga v5.8</span></div><h2 style="margin-top:12px">${esc(title)}</h2>${subtitle?`<p class="p57-muted">${esc(subtitle)}</p>`:''}</div>`; }
   function renderHome() {
     const decks=allDecks(),custom=getCustomDecks(),progress=getProgress();
     root(`<section class="p57-card"><h2>Språk – bygg dina egna ordlistor</h2><p class="p57-muted">Skapa en lista manuellt eller importera TXT/JSON. Dina egna listor sparas på den här enheten. Logga in med Plugga-kontot för att synka dem mellan enheter.</p><div class="p57-row"><button class="primary" data-action="create">＋ Skapa språklista</button><button data-action="import">Importera TXT / JSON</button><button data-action="json-example">Visa JSON-format</button><input id="p57-file" type="file" accept=".txt,.json,text/plain,application/json" style="display:none"></div><div id="p57-import-status" class="p57-status" aria-live="polite"></div></section>

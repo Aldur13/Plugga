@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test:tavla": "node --test tavla-transport.test.js",
-    "test": "node --test tavla-transport.test.js v41-features.test.js v43-multijudge.test.js v44-shared.test.js v45-distributed.test.js v46-merit.test.js v47-merit.test.js v48.test.js v49-writing.test.js v50-answerlog.test.js v55-tournament-status.test.js geografi.test.js sambanova-proxy.test.mjs sprak-v57.test.js",
+    "test": "node --test tavla-transport.test.js v41-features.test.js v43-multijudge.test.js v44-shared.test.js v45-distributed.test.js v46-merit.test.js v47-merit.test.js v48.test.js v49-writing.test.js v50-answerlog.test.js v55-tournament-status.test.js geografi.test.js sambanova-proxy.test.mjs sprak-v57.test.js v58-features.test.js",
     "test:account": "REPO=.. node konto.test.js"
   },
   "keywords": [],

@@ -583,4 +583,219 @@
       event.preventDefault();event.returnValue='Värdens flik behöver vara öppen medan matchen pågår.';
     }
   });
+
+
+  // -------------------------- Geography modes v5.8 --------------------------
+  const baseBeginSolo58 = beginSoloRound;
+  const baseFinishSoloRound58 = finishSoloRound;
+  const baseFinishSoloGame58 = finishSoloGame;
+  const baseStartHostMatch58 = startHostMatch;
+  const baseStartHostRound58 = startHostRound;
+  const baseEndHostRound58 = endHostRound;
+  const baseApplyHostGuess58 = applyHostGuess;
+  const baseAddPlayer58 = addMultiPlayerToHost;
+  const baseHostMessage58 = handleHostMessage;
+  const baseMapGuess58 = handleMultiMapGuess;
+  const baseBuildScoreboard58 = buildScoreboard;
+  const baseRenderHost58 = renderHostMulti;
+  const baseRenderGuest58 = renderGuestMulti;
+  const baseMultiTimer58 = updateMultiTimer;
+  const SOLO_MODES58 = {standard:'Standard',survival:'Survival',endless:'Endless',timed:'Timed'};
+  const modeName58 = mode => SOLO_MODES58[mode] || 'Standard';
+  const activePlayers58 = g => (g?.players||[]).filter(p=>!p.eliminated);
+  function endHostMatch58(){
+    const g=state.hostState;if(!g||g.phase==='finished')return;
+    clearInterval(state.multiTimer);clearTimeout(state.v58NextTimer);
+    g.phase='finished';g.question='Matchen är klar';g.finishedAfterReveal=true;
+    broadcastHostState();renderHostMulti();
+  }
+  function configureSolo58(game){
+    if(!game||game._v58ModeReady)return;
+    game.modeType=$('solo-game-mode')?.value||'standard';
+    game.lives=3;
+    game.overallDuration=game.modeType==='timed'?Number($('solo-total-time')?.value||120):0;
+    game.overallDeadline=game.modeType==='timed'?Date.now()+game.overallDuration*1000:0;
+    game.autoNextTimer=null;
+    game._v58ModeReady=true;
+    if(['survival','endless','timed'].includes(game.modeType))game.total=Infinity;
+  }
+  beginSoloRound=function(){
+    const game=state.solo;
+    if(!game)return baseBeginSoloRound58();
+    configureSolo58(game);
+    if(game.modeType==='timed'&&Date.now()>=game.overallDeadline){finishSoloGame();return;}
+    baseBeginSoloRound58();
+    if(!state.solo||game.phase!=='play')return;
+    if(game.modeType==='timed')game.deadline=Math.min(game.deadline,game.overallDeadline);
+    $('next-question').disabled=false;
+    if(game.modeType==='survival')$('round-label').textContent=`SURVIVAL · ♥ ${game.lives} liv kvar`;
+    else if(game.modeType==='endless')$('round-label').textContent=`ENDLESS · RUNDA ${game.index+1}`;
+    else if(game.modeType==='timed')$('round-label').textContent=`TIMED · ${Math.max(0,Math.ceil((game.overallDeadline-Date.now())/1000))} sek kvar`;
+    clearInterval(state.soloTimer);
+    state.soloTimer=setInterval(()=>{
+      const now=Date.now();
+      const limit=game.modeType==='timed'?Math.min(game.deadline,game.overallDeadline):game.deadline;
+      const remaining=Math.max(0,Math.ceil((limit-now)/1000));
+      updateTimer(remaining,remaining<=5);
+      if(game.modeType==='timed'&&now>=game.overallDeadline&&!game.answered){finishSoloRound(null,null);return;}
+      if(now>=game.deadline&&!game.answered)finishSoloRound(null,null);
+    },200);
+  };
+  finishSoloRound=function(latlng,featureName){
+    const game=state.solo;if(!game)return baseFinishSoloRound58(latlng,featureName);
+    clearTimeout(game.autoNextTimer);
+    baseFinishSoloRound58(latlng,featureName);
+    const result=game.roundScores[game.roundScores.length-1];
+    const score=result?result.score:0;
+    const next=$('next-question'),stop=$('end-solo');
+    if(stop){stop.classList.toggle('hidden',game.modeType!=='endless');stop.onclick=()=>finishSoloGame();}
+    if(game.modeType==='survival'){
+      if(score<300)game.lives=Math.max(0,game.lives-1);
+      $('feedback-detail').textContent += game.lives>0?` · ♥ ${game.lives} liv kvar`:' · Inga liv kvar';
+      next.textContent=game.lives<=0?'Visa resultat →':'Nästa fråga →';
+      next.onclick=()=>{if(game.lives<=0){finishSoloGame();return;}game.index++;beginSoloRound();};
+    } else if(game.modeType==='endless'){
+      next.textContent='Nästa fråga →';next.onclick=()=>{game.index++;beginSoloRound();};
+    } else if(game.modeType==='timed'){
+      next.textContent='Nästa fråga automatiskt…';next.disabled=true;
+      game.autoNextTimer=setTimeout(()=>{
+        next.disabled=false;
+        if(!state.solo||game.phase!=='result')return;
+        if(Date.now()>=game.overallDeadline){finishSoloGame();return;}
+        game.index++;beginSoloRound();
+      },900);
+    }
+  };
+  finishSoloGame=function(){
+    const game=state.solo;if(!game)return;
+    clearTimeout(game.autoNextTimer);
+    const previousTotal=game.total;
+    if(!Number.isFinite(game.total))game.total=Math.max(1,game.roundScores.length);
+    baseFinishSoloGame58();
+    game.total=previousTotal;
+    if(game.modeType&&game.modeType!=='standard'){
+      const p=$('solo-summary')?.querySelector('p');
+      if(p)p.textContent=`${modeName58(game.modeType)} · ${game.roundScores.length} frågor · ${MODE_NAMES[game.mode]} · ${DATA.scopes[game.scope].label}`;
+    }
+  };
+
+  // Multiplayer mode selection is read when the host presses Start, not when the room is created.
+  addMultiPlayerToHost=function(peerId,name){
+    const added=baseAddPlayer58(peerId,name);
+    if(added&&state.hostState){const p=state.hostState.players.find(x=>x.id===peerId);if(p){p.lives=3;p.eliminated=false;}}
+    return added;
+  };
+  startHostMatch=function(){
+    const g=state.hostState;if(!g)return;
+    g.modeType=$('multi-game-mode')?.value||'standard';
+    g.totalTime=g.modeType==='timed'?Number($('multi-total-time')?.value||120):0;
+    g.totalDeadline=g.modeType==='timed'?Date.now()+g.totalTime*1000:0;
+    g.finishedAfterReveal=false;
+    g.players.forEach(p=>{p.lives=3;p.eliminated=false;p.hasGuessed=false;});
+    if(g.modeType!=='standard')g.rounds=Number.MAX_SAFE_INTEGER;
+    baseStartHostMatch58();
+  };
+  startHostRound=function(){
+    const g=state.hostState;if(!g)return baseStartHostRound58();
+    if(g.modeType==='timed'&&g.totalDeadline&&Date.now()>=g.totalDeadline){endHostMatch58();return;}
+    if(g.modeType==='survival'&&g.round>0&&activePlayers58(g).length<=1){endHostMatch58();return;}
+    if(g.modeType!=='standard')g.rounds=Number.MAX_SAFE_INTEGER;
+    clearTimeout(state.v58NextTimer);
+    baseStartHostRound58();
+    if(g.phase==='play'){
+      if(g.modeType==='timed'&&g.totalDeadline)g.deadline=Math.min(g.deadline,g.totalDeadline);
+      g.players.forEach(p=>{if(p.eliminated)p.hasGuessed=true;});
+      if(g.modeType==='survival')$('round-label').textContent=`SURVIVAL · ${activePlayers58(g).length} kvar`;
+      else if(g.modeType==='endless')$('round-label').textContent=`ENDLESS · RUNDA ${g.round}`;
+      else if(g.modeType==='timed')$('round-label').textContent=`TIMED · ${Math.max(0,Math.ceil((g.totalDeadline-Date.now())/1000))} sek kvar`;
+      broadcastHostState();renderHostMulti();
+    }
+  };
+  endHostRound=function(){
+    const g=state.hostState;if(!g||g.phase!=='play')return baseEndHostRound58();
+    if(g.modeType==='survival'){
+      g.players.forEach(p=>{
+        if(!p.eliminated&&!p.hasGuessed){p.lives=Math.max(0,(Number.isFinite(p.lives)?p.lives:3)-1);p.eliminated=p.lives<=0;p.hasGuessed=true;p.lastPoints=0;p.lastDistance=null;}
+      });
+    }
+    baseEndHostRound58();
+    if(g.modeType==='timed'){
+      g.finishedAfterReveal=Date.now()>=g.totalDeadline;
+      if(!g.finishedAfterReveal){clearTimeout(state.v58NextTimer);state.v58NextTimer=setTimeout(()=>{if(state.hostState===g&&g.phase==='reveal'){if(Date.now()>=g.totalDeadline)endHostMatch58();else startHostRound();}},1100);}
+    }
+    if(g.modeType==='survival'&&activePlayers58(g).length<=1)g.finishedAfterReveal=true;
+    if(g.finishedAfterReveal){clearTimeout(state.v58NextTimer);broadcastHostState();renderHostMulti();}
+  };
+  applyHostGuess=function(player,lat,lon,countryName){
+    const g=state.hostState;if(!player)return;if(g?.modeType==='survival'&&(player.eliminated||player.hasGuessed))return;
+    baseApplyHostGuess58(player,lat,lon,countryName);
+    if(g?.modeType==='survival'&&player&&player.lastPoints<300){player.lives=Math.max(0,(Number.isFinite(player.lives)?player.lives:3)-1);player.eliminated=player.lives<=0;}
+    if(g){broadcastHostState();renderHostMulti();if(g.modeType==='survival'&&activePlayers58(g).every(p=>p.hasGuessed)&&activePlayers58(g).length>0)endHostRound();}
+  };
+  handleHostMessage=function(peerId,message){
+    if(message?.type==='guess'&&state.hostState?.modeType==='survival'){
+      const player=state.hostState.players.find(p=>p.id===peerId);if(!player||player.eliminated)return;
+    }
+    return baseHostMessage58(peerId,message);
+  };
+  handleMultiMapGuess=function(latlng,featureName){
+    if(state.multiRole==='host'&&state.hostState?.modeType==='survival'){
+      const player=state.hostState.players.find(p=>p.id==='HOST');if(!player||player.eliminated)return showToast('Du är utslagen och kan inte gissa mer.');
+    }
+    if(state.multiRole==='guest'&&state.remoteState?.modeType==='survival'){
+      const mine=(state.remoteState.players||[]).find(p=>normalise(p.name)===normalise(getMyGuestName()));
+      if(mine?.eliminated)return showToast('Du är utslagen och kan inte gissa mer.');
+    }
+    return baseMapGuess58(latlng,featureName);
+  };
+  buildScoreboard=function(players,showRound=false){
+    const sorted=[...(players||[])].sort((a,b)=>(b.score||0)-(a.score||0));
+    return `<table class="scoreboard"><thead><tr><th>Spelare</th><th>Status</th><th>Poäng</th></tr></thead><tbody>${sorted.map((p,i)=>{const status=p.eliminated?'Utslagen':p.connected===false?'Frånkopplad':showRound?(p.lastPoints?`+${p.lastPoints}`:'—'):p.hasGuessed?'Klar':'Väntar';const modeType=state.multiRole==='host'?state.hostState?.modeType:state.remoteState?.modeType;const lives=modeType==='survival'?(p.eliminated?'':Number.isFinite(p.lives)?` · ♥ ${p.lives}`:''):'';return `<tr><td>${i===0&&p.score>0?'★ ':''}${escapeHtml(p.name)}</td><td>${status}${lives}</td><td>${(p.score||0).toLocaleString('sv-SE')}</td></tr>`;}).join('')}</tbody></table>`;
+  };
+  renderHostMulti=function(){
+    baseRenderHost58();
+    const g=state.hostState;if(!g)return;
+    const banner=$('multi-game-banner');if(!banner)return;
+    const question=banner.querySelector('.lobby-question');
+    if(question&&g.modeType&&g.modeType!=='standard'){
+      const heading=question.querySelector('strong'),small=question.querySelector('small');
+      if(heading&&g.phase==='play')heading.textContent=modeName58(g.modeType)+(g.modeType==='survival'?` · ${activePlayers58(g).length} kvar`:` · runda ${g.round}`);
+      if(small)small.textContent=g.modeType==='timed'?`Tidstävling · ${Math.max(0,Math.ceil((g.totalDeadline-Date.now())/1000))} sek kvar`:g.modeType==='survival'?'Fel gissning ger ett förlorat liv.':'Fortsätt tills värden avslutar matchen.';
+    }
+    const action=banner.querySelector('.lobby-controls');
+    if(g.phase==='reveal'){
+      const btn=$('host-action');
+      if(btn&&g.finishedAfterReveal){const clone=btn.cloneNode(true);clone.textContent='Visa slutresultat';btn.replaceWith(clone);clone.addEventListener('click',endHostMatch58);}
+      else if(btn&&g.modeType==='timed')btn.textContent='Nästa fråga';
+      else if(btn&&g.modeType==='endless')btn.textContent='Nästa fråga';
+      if(action&&(g.modeType==='endless'||g.modeType==='survival')&&!$('v58-host-stop')){const stop=document.createElement('button');stop.id='v58-host-stop';stop.className='secondary';stop.textContent='Avsluta match';stop.addEventListener('click',endHostMatch58);action.appendChild(stop);}
+    }
+    if(g.phase==='play'&&g.modeType==='timed'&&question){const small=question.querySelector('small');if(small)small.textContent=`${activePlayers58(g).length} spelare kvar · ${Math.max(0,Math.ceil((g.totalDeadline-Date.now())/1000))} sek återstår totalt`;}
+  };
+  renderGuestMulti=function(){
+    baseRenderGuest58();
+    const g=state.remoteState;if(!g)return;
+    if(g.modeType&&g.modeType!=='standard'){
+      $('round-label').textContent=g.modeType==='survival'?`SURVIVAL · ${activePlayers58(g).length} kvar`:g.modeType==='endless'?`ENDLESS · RUNDA ${g.round}`:`TIMED · ${Math.max(0,Math.ceil(((g.totalDeadline||Date.now())-Date.now())/1000))} sek kvar`;
+      const banner=$('multi-game-banner');const small=banner?.querySelector('.muted');if(small)small.textContent=modeName58(g.modeType)+' · '+(g.modeType==='survival'?'Fel gissning kostar ett liv.':g.modeType==='endless'?'Värden avslutar matchen.':'Samla poäng innan tiden tar slut.');
+    }
+  };
+  updateMultiTimer=function(){
+    baseMultiTimer58();
+    const g=state.multiRole==='host'?state.hostState:state.remoteState;
+    if(!g||g.modeType!=='timed'||!g.totalDeadline)return;
+    const totalLeft=Math.max(0,Math.ceil((g.totalDeadline-Date.now())/1000));
+    const roundLeft=g.phase==='play'?Math.max(0,Math.ceil((g.deadline-Date.now())/1000)):totalLeft;
+    updateTimer(Math.min(totalLeft,roundLeft),Math.min(totalLeft,roundLeft)<=5);
+    if(state.multiRole==='host'&&totalLeft<=0){
+      if(g.phase==='play')endHostRound();
+      else if(g.phase==='reveal'&&!g.finishedAfterReveal){g.finishedAfterReveal=true;clearTimeout(state.v58NextTimer);broadcastHostState();renderHostMulti();}
+    }
+  };
+
+  // Show the total-match timer only for timed mode and keep the extra controls optional.
+  $('solo-game-mode')?.addEventListener('change',()=> $('solo-total-time-wrap')?.classList.toggle('hidden',$('solo-game-mode').value!=='timed'));
+  $('multi-game-mode')?.addEventListener('change',()=> $('multi-total-time-wrap')?.classList.toggle('hidden',$('multi-game-mode').value!=='timed'));
+  $('end-solo')?.addEventListener('click',()=>finishSoloGame());
+
 })();

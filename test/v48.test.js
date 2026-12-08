@@ -48,12 +48,12 @@ function boot({ withSupabase } = {}) {
 
 const fakeConn = () => ({ open: true, sent: [], closed: false, send(m) { this.sent.push(m); }, close() { this.closed = true; } });
 
-test('version badge and title say v5.7', { skip: !JSDOM }, () => {
+test('version badge and title say v5.8', { skip: !JSDOM }, () => {
   const { w } = boot();
-  assert.equal(w.document.getElementById('v41-badge').textContent, 'Flashcards v5.7');
-  assert.equal(w.document.title, 'Flashcards v5.7 — plugga, tävla och skriv');
+  assert.equal(w.document.getElementById('v41-badge').textContent, 'Plugga v5.8');
+  assert.equal(w.document.title, 'Plugga v5.8 — plugga, tävla och skriv');
   assert.doesNotMatch(read('flashcards-v42-resume.js') + read('flashcards-v43-multijudge.js'), /Flashcards v4\.[23]'/);
-  assert.equal(w.FLASHCARDS_VERSION, '5.7');
+  assert.equal(w.FLASHCARDS_VERSION, '5.8');
 });
 
 test('game codes only use characters that cannot be confused, and tokens are long and random', { skip: !JSDOM }, () => {
@@ -206,13 +206,14 @@ test('the answer box markup tells players that pasting is off', () => {
   assert.match(read('index.html'), /Det går inte att klistra in text här/);
 });
 
-test('v5.5 status add-on loads before the v5.7 language extension and production scripts are syntax checked in CI', () => {
+test('v5.5 status and v5.8 competition add-ons load after the language extension and are syntax checked in CI', () => {
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
-  assert.equal(scripts[scripts.length - 2], 'flashcards-v55-tournament-status.js');
-  assert.equal(scripts[scripts.length - 1], 'sprak-v57.js');
+  assert.ok(scripts.indexOf('flashcards-v55-tournament-status.js') < scripts.indexOf('sprak-v57.js'));
+  assert.equal(scripts[scripts.length - 1], 'flashcards-v58-tavla.js');
   assert.match(read('.github/workflows/ci.yml'), /node --check flashcards-v49-writing\.js/);
   assert.match(read('.github/workflows/ci.yml'), /node --check flashcards-v55-tournament-status\.js/);
+  assert.match(read('.github/workflows/ci.yml'), /node --check flashcards-v58-tavla\.js/);
   assert.match(read('.github/workflows/ci.yml'), /node --check sprak-v57\.js/);
   assert.match(read('test/package.json'), /v49-writing\.test\.js/);
 });

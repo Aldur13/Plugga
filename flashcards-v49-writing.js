@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '5.7';
+  const VERSION = '5.8';
   const SOLO_DRAFT = 'flashcards-v49-writing-draft';
   const HISTORY_KEY = 'flashcards-v49-writing-history';
   const MAX_ESSAY_CHARS = 50000;

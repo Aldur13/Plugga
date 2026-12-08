@@ -23,7 +23,7 @@ body.multiplayer-active .control-panel{display:none}
 /* Inbäddad i Plugga (iframe) */
 .embedded .topbar{position:static;height:auto;min-height:56px}.embedded .footer{display:none}.embedded .page-wrap{padding-top:20px}
 
-/* v5.7: keep the map out of sight until the quiz actually starts. */
+/* v5.8: keep the map out of sight until the quiz actually starts. */
 #view-play:not(.is-running) .map-column{display:none!important}
 #view-play:not(.is-running) .game-layout{grid-template-columns:minmax(0,1fr)}
 #view-play.is-running .map-column{display:block}

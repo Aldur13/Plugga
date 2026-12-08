@@ -6,13 +6,13 @@
 (function () {
   'use strict';
 
-  window.FLASHCARDS_VERSION = '5.7';
+  window.FLASHCARDS_VERSION = '5.8';
 
   // Allt ska visa samma version, även om en äldre fil skulle skriva över märket.
   const stampVersion = () => {
     const badge = document.getElementById('v41-badge');
-    if (badge) badge.textContent = 'Flashcards v5.7';
-    document.title = 'Flashcards v5.7 — plugga, tävla och skriv';
+    if (badge) badge.textContent = 'Flashcards v5.8';
+    document.title = 'Flashcards v5.8 — plugga, tävla och skriv';
   };
   stampVersion();
   setTimeout(stampVersion, 1500);

@@ -2,6 +2,16 @@
 
 **Ny här?** Du behöver en AI-nyckel för att få svaren rättade. Så här skaffar du en gratis Groq-nyckel: [GROQ-NYCKEL.md](GROQ-NYCKEL.md).
 
+## Version 5.8 – tävlingar, AI-frågor och nya geografispel
+
+- **Tävla – nya frågor med skyddsnät.** Värden kan aktivera försiktiga AI-omformuleringar. AI:n instrueras att bevara samma fakta, svar, namn, siffror och svårighetsgrad. Om den inte kan föreslå en säker variant används originalfrågan. Värden kan överklaga en konstig variant; alla deltagare (även värden) röstar och originalet återställs först när minst hälften röstat ja. Omröstningen pausar frågetiden.
+- **Dagens tävling.** En ny menygenväg startar en femfrågorsmatch med ett datum- och ämnesstyrt, reproducerbart frågeurval. Resultatlistan sparas lokalt på enheten; den är inte en global topplista.
+- **Svårighetsgrad i Tävla.** Värden kan välja blandad, lättare, medel eller utmaning. Nivån uppskattas automatiskt från frågans och facits längd eftersom de befintliga korten inte har en separat lärargranskad svårighetsmärkning.
+- **Turneringsträd.** Markerade turneringsmatcher visar ett resultatbaserat utslagsträd efter matchen. Avancemang räknas fram från matchens totalpoäng; det är inte separata playoff-matcher med nya frågor.
+- **Animerad live-tabell.** Efter varje rättad runda visas totalpoäng, placering och upp-/nedflyttning i en animerad leaderboard.
+- **Geografi – Survival, Endless och Timed.** Samtliga tre lägen finns både solo och multiplayer. Survival börjar med tre liv och ett resultat under 300 poäng kostar ett liv; Endless fortsätter tills spelaren avslutar (solo) eller värden avslutar (multiplayer); Timed samlar poäng under vald total speltid. Multiplayer-värden räknar poäng och liv och skickar uppdaterat spelläge till deltagarna.
+- **Befintliga funktioner bevarade.** Grå/gröna svarsrutor, delade lagsvar, observatörer, återanslutning och matchhistorik med svar/AI-bedömningar behålls från tidigare versioner.
+
 ## Version 5.7 – språkverkstad och geografi
 
 - **Språk som egen, synlig del.** Skapa ordlistor manuellt eller importera TXT/JSON. TXT-format: `Språk 1#Språk 2` följt av en ord-/översättningsrad per rad. JSON kan innehålla `words`, `cards`, `entries` eller ett paket med `decks`.
@@ -9,7 +19,7 @@
 - **AI-språklärare.** Tutor använder appens redan konfigurerade AI-leverantör och API-inställning. Det ingår ingen ny gratis AI-nyckel; utan konfiguration visas ett tydligt felmeddelande.
 - **Uttalsträning.** Webbläsarens SpeechRecognition kan transkribera ett sagt ord. Poängen jämför transkriberad text med facit och är inte en akustisk eller fonetisk uttalsbedömning. Webbläsare och mikrofonbehörigheter varierar.
 - **Språkduell.** Rumskod, värd och deltagare via Supabase Realtime; högst 20 deltagare. Kräver konfigurerad Supabase och att värdens sida är öppen under matchen.
-- **Språksynk.** Ordlistor och träningsresultat följer med befintlig Plugga-kontosynk. Logga in med samma konto på en annan enhet. Äldre appversioner känner inte till dessa fält; använd v5.7 på enheter som ska synka språkdata.
+- **Språksynk.** Ordlistor och träningsresultat följer med befintlig Plugga-kontosynk. Logga in med samma konto på en annan enhet. Äldre appversioner känner inte till dessa fält; använd v5.8 på enheter som ska synka språkdata.
 - **Geografi.** Kartan döljs i inställningsvyn och visas först när en solo- eller multiplayeromgång startat.
 - **Mobil.** Responsiva språkformulär, spelrutor och touchanpassade kontroller.
 
@@ -520,6 +530,6 @@ Varje egen lista har skrivövning, Gissa ordet, Memory, Ord-race, Uttalsträning
 
 Språkduell använder projektets befintliga Supabase Realtime-konfiguration. Värden måste hålla sidan öppen, och alla spelare behöver internetanslutning. Den som skapar rummet väljer ordlistan och kontrollerar rättningen. Det är en lättviktig live-match, inte ett permanent matcharkiv.
 
-Egna språklistor och träningsresultat sparas lokalt. För synk mellan enheter behöver eleven logga in på samma Plugga-konto på varje enhet. v5.7 lägger till `sprak-v57-decks` och `sprak-v57-progress` i den befintliga JSON-baserade `progress`-synken; ingen ny SQL-tabell behövs. Använd v5.7 på alla enheter för att undvika att äldre klienter skriver bort de nya fälten.
+Egna språklistor och träningsresultat sparas lokalt. För synk mellan enheter behöver eleven logga in på samma Plugga-konto på varje enhet. v5.7 lägger till `sprak-v57-decks` och `sprak-v57-progress` i den befintliga JSON-baserade `progress`-synken; ingen ny SQL-tabell behövs. Använd v5.8 på alla enheter för att undvika att äldre klienter skriver bort de nya fälten.
 
 Geografi: kartan visas först efter att ett quiz eller en multiplayer-match startat. **Ändra inställningar** återgår till startläget och döljer kartan igen.

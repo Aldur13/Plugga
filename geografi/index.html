@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a31">
   <meta name="description" content="Plugga geografi på en interaktiv karta. Träna länder, huvudstäder, städer och regioner – själv eller med multiplayer.">
-  <title>Plugga v5.7 — Geografi</title>
+  <title>Plugga v5.8 — Geografi</title>
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="assets/styles.css?v=5.7-20261208">
+  <link rel="stylesheet" href="assets/styles.css?v=5.8-20261208">
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -22,7 +22,7 @@
       <button class="nav-item" data-view="multiplayer">Multiplayer</button>
       <button class="nav-item" data-view="about">Om läget</button>
     </nav>
-    <div class="topbar-right"><span class="online-dot"></span><span id="connection-label">Kartor laddas</span><span class="version-pill">PLUGGA v5.7</span></div>
+    <div class="topbar-right"><span class="online-dot"></span><span id="connection-label">Kartor laddas</span><span class="version-pill">PLUGGA v5.8</span></div>
   </header>
 
   <main class="page-wrap">
@@ -61,10 +61,13 @@
             <option value="world">Hela världen</option><option value="Europe">Europa</option><option value="Sweden">Sverige</option><option value="North America">Nordamerika</option><option value="Africa">Afrika</option><option value="Asia">Asien</option><option value="South America">Sydamerika</option><option value="Oceania">Oceanien</option>
           </select>
 
+          <label class="field-label" for="solo-game-mode">Spelläge</label>
+          <select id="solo-game-mode" class="select-input"><option value="standard">Standard</option><option value="survival">Survival · 3 liv</option><option value="endless">Endless · spela så länge du vill</option><option value="timed">Timed · samla poäng mot klockan</option></select>
           <div class="two-fields">
             <div><label class="field-label" for="round-count">Antal frågor</label><select id="round-count" class="select-input"><option value="5">5 rundor</option><option value="10" selected>10 rundor</option><option value="15">15 rundor</option></select></div>
             <div><label class="field-label" for="round-time">Tid per fråga</label><select id="round-time" class="select-input"><option value="15">15 sek</option><option value="30" selected>30 sek</option><option value="45">45 sek</option><option value="60">60 sek</option></select></div>
           </div>
+          <div id="solo-total-time-wrap" class="hidden"><label class="field-label" for="solo-total-time">Total speltid</label><select id="solo-total-time" class="select-input"><option value="60">1 minut</option><option value="90">1,5 minut</option><option value="120" selected>2 minuter</option><option value="180">3 minuter</option><option value="300">5 minuter</option></select></div>
           <button id="start-solo" class="primary-button">Starta quiz <span>→</span></button>
           <div class="panel-footer"><span class="tiny-shield">◆</span> Dina resultat sparas på den här enheten.</div>
         </aside>
@@ -87,7 +90,7 @@
           <div id="feedback-card" class="feedback-card hidden" aria-live="polite">
             <div class="feedback-result"><span id="feedback-icon">✦</span><div><strong id="feedback-title">Bra försök!</strong><small id="feedback-detail">Du var nära.</small></div></div>
             <div class="score-total"><strong id="feedback-score">0</strong><small>POÄNG</small></div>
-            <button id="next-question" class="next-button">Nästa fråga →</button>
+            <button id="next-question" class="next-button">Nästa fråga →</button><button id="end-solo" class="next-button hidden">Avsluta →</button>
           </div>
           <div id="solo-summary" class="summary-card hidden"></div>
         </section>
@@ -97,7 +100,7 @@
     <section id="view-multiplayer" class="view">
       <div class="multi-heading"><div><p class="eyebrow">SPEL MED VÄNNER</p><h2>Vem känner världen bäst?</h2><p class="muted">Skapa ett rum eller gå med med en spelkod. Alla spelar på samma karta och tävlar på tid.</p></div><div class="multi-badge">⚡ LIVE-MATCH</div></div>
       <div class="multi-grid">
-        <article class="multi-card create-card"><div class="multi-icon">✚</div><h3>Skapa match</h3><p>Du blir värd och styr rundorna. Dela koden med de andra spelarna.</p><label class="field-label" for="host-name">Ditt spelarnamn</label><input id="host-name" class="text-input" maxlength="18" value="Värd" placeholder="Ditt namn"><label class="field-label" for="multi-mode">Spelläge</label><select id="multi-mode" class="select-input"><option value="countries">Länder</option><option value="capitals">Huvudstäder</option><option value="cities">Städer</option><option value="regions">Regioner</option></select><label class="field-label" for="multi-scope">Karta</label><select id="multi-scope" class="select-input"><option value="world">Hela världen</option><option value="Europe">Europa</option><option value="Sweden">Sverige</option><option value="North America">Nordamerika</option><option value="Africa">Afrika</option><option value="Asia">Asien</option><option value="South America">Sydamerika</option><option value="Oceania">Oceanien</option></select><div class="two-fields"><div><label class="field-label" for="multi-rounds">Rundor</label><select id="multi-rounds" class="select-input"><option>5</option><option selected>10</option><option>15</option></select></div><div><label class="field-label" for="multi-time">Sekunder</label><select id="multi-time" class="select-input"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div></div><button id="create-room" class="primary-button">Skapa rum <span>→</span></button><div class="fine-print">Värdens flik måste vara öppen under hela matchen.</div></article>
+        <article class="multi-card create-card"><div class="multi-icon">✚</div><h3>Skapa match</h3><p>Du blir värd och styr rundorna. Dela koden med de andra spelarna.</p><label class="field-label" for="host-name">Ditt spelarnamn</label><input id="host-name" class="text-input" maxlength="18" value="Värd" placeholder="Ditt namn"><label class="field-label" for="multi-mode">Vad vill ni träna?</label><select id="multi-mode" class="select-input"><option value="countries">Länder</option><option value="capitals">Huvudstäder</option><option value="cities">Städer</option><option value="regions">Regioner</option></select><label class="field-label" for="multi-game-mode">Tävlingsläge</label><select id="multi-game-mode" class="select-input"><option value="standard">Standard</option><option value="survival">Survival · 3 liv</option><option value="endless">Endless · utan rundgräns</option><option value="timed">Timed · tidsbegränsad match</option></select><div id="multi-total-time-wrap" class="hidden"><label class="field-label" for="multi-total-time">Total speltid</label><select id="multi-total-time" class="select-input"><option value="60">1 minut</option><option value="90">1,5 minut</option><option value="120" selected>2 minuter</option><option value="180">3 minuter</option><option value="300">5 minuter</option></select></div><label class="field-label" for="multi-scope">Karta</label><select id="multi-scope" class="select-input"><option value="world">Hela världen</option><option value="Europe">Europa</option><option value="Sweden">Sverige</option><option value="North America">Nordamerika</option><option value="Africa">Afrika</option><option value="Asia">Asien</option><option value="South America">Sydamerika</option><option value="Oceania">Oceanien</option></select><div class="two-fields"><div><label class="field-label" for="multi-rounds">Rundor</label><select id="multi-rounds" class="select-input"><option>5</option><option selected>10</option><option>15</option></select></div><div><label class="field-label" for="multi-time">Sekunder</label><select id="multi-time" class="select-input"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div></div><button id="create-room" class="primary-button">Skapa rum <span>→</span></button><div class="fine-print">Värdens flik måste vara öppen under hela matchen.</div></article>
         <article class="multi-card join-card"><div class="multi-icon join-icon">⇥</div><h3>Gå med i match</h3><p>Fyll i spelkoden som värden har delat med dig.</p><label class="field-label" for="join-name">Ditt spelarnamn</label><input id="join-name" class="text-input" maxlength="18" value="Spelare" placeholder="Ditt namn"><label class="field-label" for="join-code">Spelkod</label><input id="join-code" class="text-input code-input" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters"><button id="join-room" class="secondary-button">Gå med i rum <span>→</span></button><div class="fine-print">Ingen registrering krävs. En kod räcker.</div></article>
       </div>
       <div id="multi-status" class="status-card hidden" aria-live="polite"></div>
@@ -117,8 +120,8 @@
   <script src="vendor/leaflet.js"></script>
   <script src="vendor/topojson-client.min.js"></script>
   <script src="vendor/peerjs.min.js"></script>
-  <script src="assets/felsok-logg.js?v=5.7-20261208"></script>
-  <script src="assets/geo-data.js?v=5.7-20261208"></script>
-  <script src="assets/app.js?v=5.7-20261208"></script>
+  <script src="assets/felsok-logg.js?v=5.8-20261208"></script>
+  <script src="assets/geo-data.js?v=5.8-20261208"></script>
+  <script src="assets/app.js?v=5.8-20261208"></script>
 </body>
 </html>

@@ -67,19 +67,19 @@ function loadApp() {
   return {context,local,root,elements,element,click,change};
 }
 
-test('v5.7 language area is included after core app scripts and visible in the main navigation', () => {
+test('v5.8 language area is included after core app scripts and visible in the main navigation', () => {
   assert.match(html, /id="m-sprak"[^>]*>Språk</);
-  assert.match(html, /sprak-v57\.js\?v=5\.7-/);
-  assert.match(html, /FLASHCARDS_VERSION='5\.7'/);
+  assert.match(html, /sprak-v57\.js\?v=5\.8-/);
+  assert.match(html, /FLASHCARDS_VERSION='5\.8'/);
 });
 
-test('all delayed page extensions keep the v5.7 release badge and document title', () => {
+test('all delayed page extensions keep the v5.8 release badge and document title', () => {
   const readFile = name => fs.readFileSync(path.join(repo, name), 'utf8');
-  assert.match(readFile('index.html'), /<title>Plugga v5\.7/);
-  assert.match(readFile('geografi/index.html'), /assets\/styles\.css\?v=5\.7-/);
-  assert.match(readFile('flashcards-v48-stability.js'), /FLASHCARDS_VERSION = '5\.7'/);
-  assert.match(readFile('flashcards-v55-tournament-status.js'), /FLASHCARDS_VERSION = '5\.7'/);
-  assert.match(readFile('flashcards-v49-writing.js'), /const VERSION = '5\.7'/);
+  assert.match(readFile('index.html'), /<title>Plugga v5\.8/);
+  assert.match(readFile('geografi/index.html'), /assets\/styles\.css\?v=5\.8-/);
+  assert.match(readFile('flashcards-v48-stability.js'), /FLASHCARDS_VERSION = '5\.8'/);
+  assert.match(readFile('flashcards-v55-tournament-status.js'), /FLASHCARDS_VERSION = '5\.8'/);
+  assert.match(readFile('flashcards-v49-writing.js'), /const VERSION = '5\.8'/);
   assert.match(readFile('.github/workflows/ci.yml'), /node-version: 24/);
 });
 
