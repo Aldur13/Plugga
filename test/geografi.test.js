@@ -40,9 +40,9 @@ test('Tävla uses TURN servers and a short WebRTC timeout before falling back to
   assert.match(html, /function tLoggVisa\(/);
 });
 
-test('Geografi view shares the Plugga v5.5 release badge and cache keys', () => {
+test('Geografi view shares the Plugga v5.6 release badge and cache keys', () => {
   const html = fs.readFileSync(path.join(ROOT, 'geografi/index.html'), 'utf8');
-  assert.match(html, /<title>Plugga v5\.5 — Geografi<\/title>/);
-  assert.match(html, /<span class=\"version-pill\">PLUGGA v5\.5<\/span>/);
-  assert.match(html, /assets\/app\.js\?v=5\.5-/);
+  assert.match(html, /<title>Plugga v5\.6 — Geografi<\/title>/);
+  assert.match(html, /<span class=\"version-pill\">PLUGGA v5\.6<\/span>/);
+  assert.match(html, /assets\/app\.js\?v=5\.6-/);
 });

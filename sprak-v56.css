@@ -1,0 +1,123 @@
+/* Plugga Språk v5.6 */
+#modSprak .sprak-wrap{display:grid;gap:14px;color:#19172b}
+#modSprak .sprak-panel{background:#f2f0fa;border:1px solid #ded9ed;border-radius:15px;padding:20px;box-shadow:0 8px 26px rgba(13,10,34,.10)}
+#modSprak .sprak-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:21px 22px;border-radius:15px;background:linear-gradient(130deg,#30265d,#51418e);color:#fff}
+#modSprak .sprak-hero h2{font:500 27px/1.1 'Fraunces',serif;margin:3px 0 7px;color:#fff}
+#modSprak .sprak-hero p{margin:0;color:#d6d0f0;font-size:13px;max-width:420px}
+#modSprak .sprak-hero .sprak-eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;color:#c3b9f1}
+#modSprak .sprak-hero-mark{display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:18px;background:#ffffff1a;border:1px solid #ffffff35;font:500 23px 'Fraunces',serif}
+#modSprak .sprak-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#modSprak .sprak-panel h2,#modSprak .sprak-panel h3{margin:0 0 5px;color:#19172b;font:500 21px 'Fraunces',serif}
+#modSprak .sprak-panel-heading h3{font-size:19px}
+#modSprak .sprak-panel-heading p,#modSprak .sprak-help{margin:0;color:#6a6558;font-size:12px;line-height:1.55}
+#modSprak .sprak-counter,.sprak-step{border-radius:20px;padding:5px 10px;background:#e7e1f7;color:#50437a;font-size:11px;font-weight:700;white-space:nowrap}
+#modSprak .sprak-field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:13px 0}
+#modSprak .sprak-field>span{font-size:12px;color:#6a6558;font-weight:700}
+#modSprak .sprak-field input,#modSprak .sprak-field select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #d0c9df;border-radius:9px;background:#fff;color:#19172b;font:inherit;font-size:15px}
+#modSprak .sprak-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}
+#modSprak .sprak-action{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:130px;padding:14px;border:1px solid #dcd5ec;border-radius:12px;background:#fff;text-align:left;color:#19172b;cursor:pointer;transition:transform .15s,border-color .15s}
+#modSprak .sprak-action:hover,#modSprak .sprak-game-card:hover{transform:translateY(-2px);border-color:#9c85d9}
+#modSprak .sprak-action-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eae5f8;color:#5a3db0;font-size:20px}
+#modSprak .sprak-action strong{font:600 14px 'Archivo',sans-serif}
+#modSprak .sprak-action small{color:#777087;font-size:11px;line-height:1.4}
+#modSprak .sprak-deck-list{display:grid;gap:7px}
+#modSprak .sprak-deck-row{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:1px solid #e1dced;border-radius:10px;background:#fff;color:#19172b;text-align:left;cursor:pointer}
+#modSprak .sprak-deck-row.is-selected{border-color:#8c73d2;background:#f8f6ff}
+#modSprak .sprak-deck-mark{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:10px;background:#e9e4f6;color:#514080;font-size:12px;font-weight:800}
+#modSprak .sprak-deck-copy{flex:1;min-width:0}
+#modSprak .sprak-deck-copy strong,#modSprak .sprak-deck-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modSprak .sprak-deck-copy strong{font-size:13px}
+#modSprak .sprak-deck-copy small{margin-top:3px;color:#777087;font-size:11px}
+#modSprak .sprak-deck-arrow{font-size:23px;color:#8b7ab1}
+#modSprak .sprak-topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#modSprak .sprak-step{font-size:10px;letter-spacing:.08em}
+#modSprak .sprak-button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:10px 15px;border:1px solid transparent;border-radius:9px;font:600 14px 'Archivo',sans-serif;cursor:pointer;text-align:center}
+#modSprak .sprak-button:disabled{opacity:.5;cursor:not-allowed}
+#modSprak .sprak-button-primary{background:#211c42;color:#fff}
+#modSprak .sprak-button-muted{background:#fff;border-color:#d0c9df;color:#4f456c}
+#modSprak .sprak-button-danger{background:#fff2f0;border-color:#e8c1ba;color:#9c3d30;font-size:11px;min-height:34px;padding:7px 10px}
+#modSprak .sprak-button-row{display:flex;gap:9px;margin-top:14px}
+#modSprak .sprak-button-row .sprak-button{flex:1}
+#modSprak .sprak-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#modSprak .sprak-form-grid{display:grid;gap:5px}
+#modSprak .sprak-games-head h2{font:500 23px 'Fraunces',serif;margin:0 0 3px;color:#f2f0fa}
+#modSprak .sprak-games-head p{margin:0 0 2px;color:#9fa9cb;font-size:12px}
+#modSprak .sprak-game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#modSprak .sprak-game-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:160px;padding:15px;border:1px solid #3a3560;border-radius:13px;background:#24213f;color:#f2f0fa;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
+#modSprak .sprak-game-card strong{font-size:14px}
+#modSprak .sprak-game-card small{font-size:11px;color:#b8b2d1;line-height:1.45}
+#modSprak .sprak-game-emoji{font-size:24px}
+#modSprak .sprak-small-note{color:#9fa9cb;font-size:11px;line-height:1.5;margin:0}
+#modSprak .sprak-progress{height:7px;border-radius:10px;background:#e0dbea;overflow:hidden;margin-bottom:15px}
+#modSprak .sprak-progress span{display:block;height:100%;background:#7456c7;border-radius:10px}
+#modSprak .sprak-language-label{margin:0 0 6px;color:#777087;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#modSprak .sprak-big-word{margin:0 0 16px!important;font:500 32px/1.2 'Fraunces',serif!important;overflow-wrap:anywhere}
+#modSprak .sprak-feedback{min-height:20px;margin:10px 0 0;font-size:13px;line-height:1.5}
+#modSprak .sprak-feedback.is-correct{color:#23735a}
+#modSprak .sprak-feedback.is-wrong{color:#a6462c}
+#modSprak .sprak-result-panel{text-align:center;padding:27px 20px}
+#modSprak .sprak-result-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:17px;background:#e2eee8;color:#23735a;font-size:27px}
+#modSprak .sprak-result-score{margin:10px 0 3px!important;font:500 32px 'Fraunces',serif!important;color:#514080}
+#modSprak .sprak-result-panel>p{color:#6a6558;font-size:13px}
+#modSprak .sprak-review-list{margin:16px 0;text-align:left}
+#modSprak .sprak-review-list div,#modSprak .sprak-word-list div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #d8d2e3;font-size:12px}
+#modSprak .sprak-review-list strong{color:#514080;text-align:right}
+#modSprak .sprak-letter-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 14px}
+#modSprak .sprak-letter-slots span{display:grid;place-items:center;min-width:29px;height:38px;padding:0 4px;border-bottom:3px solid #6f5bb3;color:#201c3f;font:600 21px 'Fraunces',serif}
+#modSprak .sprak-tries{display:flex;justify-content:center;gap:7px;margin:10px 0 17px}
+#modSprak .sprak-tries i{width:12px;height:12px;border-radius:50%;background:#c9c4d5}
+#modSprak .sprak-tries i.is-on{background:#2e7d6e}
+#modSprak .sprak-tries i.is-off{background:#a6462c;opacity:.7}
+#modSprak .sprak-keyboard{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+#modSprak .sprak-key{min-height:37px;border:1px solid #d0c9df;border-radius:7px;background:#fff;color:#211c42;font-weight:700;cursor:pointer}
+#modSprak .sprak-key:disabled{opacity:.32;cursor:default}
+#modSprak .sprak-memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+#modSprak .sprak-memory-card{min-height:82px;padding:8px;border:1px solid #cfc7e1;border-radius:10px;background:#292448;color:#fff;font-size:13px;font-weight:700;overflow-wrap:anywhere;cursor:pointer}
+#modSprak .sprak-memory-card.is-open{background:#fff;color:#211c42;border-color:#8c79c1}
+#modSprak .sprak-memory-card.is-matched{background:#dfefe6;color:#24634b;border-color:#9ec8ae}
+#modSprak .sprak-race-hud{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:9px;background:#e7e1f7;color:#5c5275;font-size:11px}
+#modSprak .sprak-race-hud strong{display:block;color:#211c42;font-size:15px}
+#modSprak .sprak-race-question{margin:13px 0 9px;font:500 18px 'Fraunces',serif;text-align:center}
+#modSprak .sprak-race-track{position:relative;height:330px;max-width:430px;margin:0 auto;overflow:hidden;border:2px solid #bbb3d1;border-radius:14px;background:linear-gradient(180deg,#302d4c,#1e1b34);isolation:isolate}
+#modSprak .sprak-race-lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
+#modSprak .sprak-race-lanes i{border-right:2px dashed #ffffff42}
+#modSprak .sprak-race-lanes i:last-child{border:0}
+#modSprak .sprak-race-gate{position:absolute;top:-70px;left:0;right:0;height:42px;z-index:2}
+#modSprak .sprak-race-word{position:absolute;display:flex;align-items:center;justify-content:center;width:31%;height:42px;padding:3px;border:1px solid #d8d0f0;border-radius:8px;background:#fff;color:#211c42;font-size:11px;font-weight:700;text-align:center;overflow-wrap:anywhere;box-shadow:0 4px 10px #0003}
+#modSprak .sprak-race-car{position:absolute;z-index:3;left:50%;bottom:32px;transform:translateX(-50%);font-size:29px;transition:left .12s ease;filter:drop-shadow(0 3px 3px #0007)}
+#modSprak .sprak-race-finish{position:absolute;left:0;right:0;bottom:15px;border-top:2px solid #ffffff75}
+#modSprak .sprak-race-feedback{min-height:22px;margin:9px 0;color:#6a6558;font-size:12px;text-align:center}
+#modSprak .sprak-lane-controls{display:flex;gap:10px}
+#modSprak .sprak-lane-controls button{flex:1;min-height:49px;border:0;border-radius:10px;background:#211c42;color:#fff;font-weight:700;font-size:14px;touch-action:manipulation}
+#modSprak .sprak-code-example{white-space:pre-wrap;overflow:auto;padding:12px;border-radius:9px;background:#211c42;color:#e8e3f7;font-size:11px}
+#modSprak .sprak-word-list{max-height:300px;overflow:auto}
+#modSprak .sprak-word-list div{align-items:center}
+#modSprak .sprak-word-list span{flex:1;min-width:0;overflow-wrap:anywhere}
+#modSprak .sprak-word-list b{flex:1;text-align:right;overflow-wrap:anywhere}
+#modSprak .sprak-word-list button{flex:none;width:30px;height:30px;border:0;border-radius:7px;background:#f4dfdc;color:#9c3d30;font-size:18px;cursor:pointer}
+#modSprak .sprak-empty{color:#a6462c;font-size:12px}
+.sprak-toast{position:fixed;z-index:10000;left:50%;bottom:18px;max-width:calc(100vw - 28px);padding:11px 15px;border-radius:10px;background:#211c42;color:#fff;font-size:12px;box-shadow:0 8px 25px #0004;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:.18s}
+.sprak-toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){
+  #modSprak .sprak-panel{padding:16px 14px}
+  #modSprak .sprak-hero{padding:17px 15px}
+  #modSprak .sprak-hero h2{font-size:24px}
+  #modSprak .sprak-hero-mark{width:49px;height:49px;border-radius:14px}
+  #modSprak .sprak-action-grid{grid-template-columns:1fr}
+  #modSprak .sprak-action{min-height:0;display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:11px}
+  #modSprak .sprak-action-icon{grid-row:1/3}
+  #modSprak .sprak-action small{grid-column:2}
+  #modSprak .sprak-game-grid{grid-template-columns:1fr}
+  #modSprak .sprak-game-card{min-height:0;display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px}
+  #modSprak .sprak-game-emoji{grid-row:1/3}
+  #modSprak .sprak-game-card small{grid-column:2}
+  #modSprak .sprak-config-grid{grid-template-columns:1fr;gap:0}
+  #modSprak .sprak-button-row{flex-direction:column}
+  #modSprak .sprak-memory-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #modSprak .sprak-memory-card{min-height:72px;font-size:11px;padding:5px}
+  #modSprak .sprak-keyboard{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #modSprak .sprak-race-track{height:310px}
+  #modSprak .sprak-race-word{font-size:10px}
+  #modSprak .sprak-button{min-height:46px}
+}
+@media(max-width:360px){#modSprak .sprak-memory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#modSprak .sprak-hero-mark{display:none}}

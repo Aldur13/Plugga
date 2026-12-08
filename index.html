@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plugga v5.5 — plugga, tävla och skriv</title>
-<meta name="description" content="Läxförhör i historia och geografi. Skriv svaren med egna ord, en AI rättar och håller reda på vad du kan.">
+<title>Plugga v5.6 — plugga, språk, tävla och skriv</title>
+<meta name="description" content="Plugga historia, geografi och språk. Skapa egna ordlistor, importera glosor, spela språkspel och tävla.">
 <meta name="theme-color" content="#17152D">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,39 @@ th{font-weight:500;font-size:12px;color:#8A836F}
   .t-progress-pill::before{content:'';width:7px;height:7px;flex:none;border-radius:2px;background:#9996A4}
   .t-progress-pill.is-locked{background:#DCEFE1;border-color:#A9D3B4;color:#235D37}
   .t-progress-pill.is-locked::before{background:#31965A}
+@media(max-width:620px){
+  .shell{width:100%;padding:14px 11px 34px}
+  #modbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 7px!important}
+  #modbar .tab{min-width:0;min-height:45px;padding:10px 2px;font-size:12px;line-height:1.2}
+  .panel{padding:17px 14px;border-radius:12px}
+  .row{flex-wrap:wrap}
+  .row>.act{min-width:115px}
+  .amne{align-items:flex-start;padding:12px 3px}
+  .amne .an{font-size:14px}
+  .ginp{font-size:17px}
+  #modGeo{margin-top:8px!important}
+  #modGeo .panel{padding:0}
+}
+@media(max-width:360px){h1{font-size:23px}#modbar .tab{font-size:11px}.shell{padding-left:8px;padding-right:8px}}
+/* v5.6 mobile question experience: keep the prompt readable and answer controls easy to tap. */
+@media(max-width:620px){
+  #modPlugga .panel{padding:17px 14px}
+  #ovaKort .meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin-bottom:12px}
+  #ovaKort .q{font-size:clamp(20px,5.4vw,25px);line-height:1.32;margin:3px 0 17px;overflow-wrap:anywhere}
+  #ovaKort textarea{min-height:132px;padding:14px;font-size:17px;line-height:1.5}
+  #ovaKort .row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px}
+  #ovaKort .row>.act{width:100%;min-height:49px;padding:13px}
+  #ovaKort .verdict{padding:13px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+  #ovaKort .facit{line-height:1.55;overflow-wrap:anywhere}
+  #v-stat,#v-reg{overflow-x:auto}
+  #v-stat table,#v-reg table{min-width:420px}
+}
+@media(max-width:360px){
+  #ovaKort .q{font-size:20px}
+  #ovaKort textarea{min-height:120px}
+}
 </style>
+<link rel="stylesheet" href="sprak-v56.css?v=5.6-20261208">
 </head>
 <body>
 
@@ -1757,7 +1789,7 @@ $('m-geo').onclick=()=>setMode('geo');
 function geoVisa(){
   const h=$('modGeo');if(!h||h.dataset.klar)return;h.dataset.klar='1';
   tLog('Geografi: laddar geografi/index.html i ram');
-  h.innerHTML='<div class="panel" style="padding:0;overflow:hidden"><iframe id="geoRam" src="geografi/index.html" title="Plugga Geografi" loading="lazy" allow="clipboard-write" style="width:100%;height:calc(100vh - 150px);min-height:720px;border:0;display:block"></iframe></div><p style="font-size:12px;margin:8px 2px"><a href="geografi/index.html" target="_blank" rel="noopener">Öppna Geografi i ett eget fönster ↗</a></p>';
+  h.innerHTML='<div class="panel" style="padding:0;overflow:hidden"><iframe id="geoRam" src="geografi/index.html" title="Plugga Geografi" loading="lazy" allow="clipboard-write" style="width:100%;height:calc(100dvh - 135px);min-height:620px;max-height:1000px;border:0;display:block"></iframe></div><p style="font-size:12px;margin:8px 2px"><a href="geografi/index.html" target="_blank" rel="noopener">Öppna Geografi i ett eget fönster ↗</a></p>';
 }
 function sprakMeny(){
   $('modSprak').innerHTML=`<div class="panel"><p class="q" style="margin-bottom:6px">Språk</p>
@@ -2507,22 +2539,27 @@ setMode(localStorage.getItem('flod-mode')==='sprak'?'sprak':'plugga');
 /* Första besöket: låt eleven välja områden innan första frågan. */
 if(!harValtAmnen())visaAmnesval();
 laddaPool().then(poolKlar);
+window.__pluggaLanguageCore = {
+  getBuiltInWords: () => gAlla().map(item => ({sv:item.sv.slice(),de:item.de.slice()})),
+  getProfile: () => String(PROFIL || '')
+};
 </script>
-<script>window.FLASHCARDS_VERSION='5.5';</script>
-<script src="konto.js?v=5.5-20261203"></script>
-<script src="flashcards-v41.js?v=5.5-20261203"></script>
-<script src="flashcards-v42-resume.js?v=5.5-20261203"></script>
-<script src="flashcards-v43-multijudge.js?v=5.5-20261203"></script>
-<script src="flashcards-v44-shared.js?v=5.5-20261203"></script>
-<script src="flashcards-v45-distributed-grading.js?v=5.5-20261203"></script>
-<script src="flashcards-account-keys.js?v=5.5-20261203"></script>
-<script src="flashcards-v46-merit.js?v=5.5-20261203"></script>
-<script src="flashcards-v47-cutoffs-data.js?v=5.5-20261203"></script>
-<script src="flashcards-v47-prognos.js?v=5.5-20261203"></script>
-<script src="flashcards-v47-cutoffs.js?v=5.5-20261203"></script>
-<script src="flashcards-v48-stability.js?v=5.5-20261203"></script>
-<script src="flashcards-v49-writing.js?v=5.5-20261203"></script>
-<script src="flashcards-v55-tournament-status.js?v=5.5-20261203"></script>
+<script>window.FLASHCARDS_VERSION='5.6';</script>
+<script src="konto.js?v=5.6-20261208"></script>
+<script src="flashcards-v41.js?v=5.6-20261208"></script>
+<script src="flashcards-v42-resume.js?v=5.6-20261208"></script>
+<script src="flashcards-v43-multijudge.js?v=5.6-20261208"></script>
+<script src="flashcards-v44-shared.js?v=5.6-20261208"></script>
+<script src="flashcards-v45-distributed-grading.js?v=5.6-20261208"></script>
+<script src="flashcards-account-keys.js?v=5.6-20261208"></script>
+<script src="flashcards-v46-merit.js?v=5.6-20261208"></script>
+<script src="flashcards-v47-cutoffs-data.js?v=5.6-20261208"></script>
+<script src="flashcards-v47-prognos.js?v=5.6-20261208"></script>
+<script src="flashcards-v47-cutoffs.js?v=5.6-20261208"></script>
+<script src="flashcards-v48-stability.js?v=5.6-20261208"></script>
+<script src="flashcards-v49-writing.js?v=5.6-20261208"></script>
+<script src="flashcards-v55-tournament-status.js?v=5.6-20261208"></script>
+<script src="sprak-v56.js?v=5.6-20261208"></script>
 
 </body>
 </html>

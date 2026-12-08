@@ -1,10 +1,10 @@
-/* Plugga v5.5 – writing mode and host-authoritative writing competitions.
+/* Plugga v5.6 – writing mode and host-authoritative writing competitions.
    Reuses the existing Tävla PeerJS/Supabase transport. The host is authoritative
    for drafts, submissions, deadlines and final scores. */
 (function () {
   'use strict';
 
-  const VERSION = '5.5';
+  const VERSION = '5.6';
   const SOLO_DRAFT = 'flashcards-v49-writing-draft';
   const HISTORY_KEY = 'flashcards-v49-writing-history';
   const MAX_ESSAY_CHARS = 50000;

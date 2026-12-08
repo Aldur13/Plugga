@@ -1,4 +1,4 @@
-/* Plugga v5.5 – live inlämningsstatus för tävlingar.
+/* Plugga v5.6 – live inlämningsstatus för tävlingar.
    Värden avgör när ett svar är mottaget; alla deltagare ser samma status. */
 'use strict';
 
@@ -45,11 +45,11 @@ function tSkickaProgress() {
 
 // Keep the corner badge and page title in sync with the current release.
 (function stampPlugga55() {
-  window.FLASHCARDS_VERSION = '5.5';
+  window.FLASHCARDS_VERSION = '5.6';
   const stamp = () => {
     const badge = document.getElementById('v41-badge');
-    if (badge) badge.textContent = 'Flashcards v5.5';
-    document.title = 'Flashcards v5.5 — plugga, tävla och skriv';
+    if (badge) badge.textContent = 'Flashcards v5.6';
+    document.title = 'Flashcards v5.6 — plugga, tävla och skriv';
   };
   stamp();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp, { once:true });

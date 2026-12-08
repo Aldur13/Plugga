@@ -188,10 +188,13 @@
     const count = Number($('round-count').value);
     const seconds = Number($('round-time').value);
     state.solo = {phase:'play',mode,scope,total:count,time:seconds,index:0,totalScore:0,roundScores:[],target:null,deadline:0,answered:false};
+    document.body.classList.add('solo-quiz-active');
+    document.body.classList.remove('solo-results-active');
     $('solo-summary').classList.add('hidden');
     $('feedback-card').classList.add('hidden');
     $('map-instruction').textContent = 'Klicka på kartan för att placera din gissning';
     beginSoloRound();
+    requestAnimationFrame(() => { if (state.map) state.map.invalidateSize(); });
   }
 
   function beginSoloRound() {
@@ -264,6 +267,8 @@
   function finishSoloGame() {
     const game = state.solo; if (!game) return;
     game.phase='done'; clearInterval(state.soloTimer);
+    document.body.classList.remove('solo-quiz-active');
+    document.body.classList.add('solo-results-active');
     const average = Math.round(game.totalScore / Math.max(1,game.total));
     $('question-title').innerHTML = 'Quizet är <span>klart!</span>';
     $('question-subtitle').textContent = 'Här är din sammanställning.';
@@ -273,7 +278,13 @@
     $('solo-summary').innerHTML = `<h3>Starkt jobbat!</h3><div class="summary-score">${game.totalScore.toLocaleString('sv-SE')} poäng</div><p>Genomsnitt: ${average.toLocaleString('sv-SE')} poäng per runda · ${MODE_NAMES[game.mode]} · ${DATA.scopes[game.scope].label}</p><div class="summary-rounds">${rows}</div><div class="summary-actions"><button id="restart-solo">Spela igen</button><button id="change-solo">Ändra inställningar</button></div>`;
     $('solo-summary').classList.remove('hidden');
     $('restart-solo').onclick = () => { state.lastTargets=[]; startSolo(); };
-    $('change-solo').onclick = () => { state.solo=null; document.body.classList.remove('multiplayer-active'); $('solo-summary').classList.add('hidden'); $('control-placeholder'); };
+    $('change-solo').onclick = () => {
+      state.solo=null; clearInterval(state.soloTimer);
+      document.body.classList.remove('solo-quiz-active','solo-results-active','multiplayer-active');
+      $('solo-summary').classList.add('hidden'); $('feedback-card').classList.add('hidden');
+      $('map-instruction').textContent='Kartan visas när du startar quizet'; clearMarkers();
+      if (state.map) { resetMapView(); setTimeout(() => state.map.invalidateSize(), 80); }
+    };
   }
 
   function saveStats(score) {
@@ -343,7 +354,9 @@
       state.hostState={phase:'lobby',code,mode:$('multi-mode').value,scope:$('multi-scope').value,rounds:Number($('multi-rounds').value),time:Number($('multi-time').value),round:0,deadline:0,question:'Väntar på spelare',players:[{id:'HOST',name,score:0,connected:true,hasGuessed:false,lastPoints:0,lastDistance:null,guess:null}],reveal:null};
       button.disabled=false;button.innerHTML='Skapa rum <span>→</span>';
       setMultiStatus('Rummet är öppet. Dela spelkoden med dina vänner.','ok');
+      document.body.classList.remove('solo-quiz-active','solo-results-active');
       document.body.classList.add('multiplayer-active'); openView('play'); setScope(state.hostState.scope,false);
+      requestAnimationFrame(() => { if (state.map) state.map.invalidateSize(); });
       $('feedback-card').classList.add('hidden'); $('solo-summary').classList.add('hidden');
       $('question-title').innerHTML='Väntar på <span>spelare…</span>';$('question-subtitle').textContent='Dela koden så kan andra gå med.';$('round-label').textContent='LOBBY';updateTimer(0,false);
       $('map-instruction').textContent='Matchen börjar när värden startar den';
@@ -380,7 +393,7 @@
       const conn=state.peer.connect(`pluggageo${code.toLowerCase()}`,{reliable:true,serialization:'json'});
       state.guestConnection=conn;
       conn.on('iceStateChanged',x=>glog('GÄST: ICE-status = '+x));
-      conn.on('open',()=>{glog('GÄST: datakanal ÖPPEN – skickar join');conn.send({type:'join',name});button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Ansluten. Väntar på värdens matchstart…','ok');document.body.classList.add('multiplayer-active');openView('play');});
+      conn.on('open',()=>{glog('GÄST: datakanal ÖPPEN – skickar join');conn.send({type:'join',name});button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Ansluten. Väntar på värdens matchstart…','ok');document.body.classList.remove('solo-quiz-active','solo-results-active');document.body.classList.add('multiplayer-active');openView('play');requestAnimationFrame(()=>{if(state.map)state.map.invalidateSize();});});
       conn.on('data',message=>{glog('GÄST: fick '+(message&&message.type));handleGuestMessage(message);});
       conn.on('close',()=>{glog('GÄST: datakanal stängd');setMultiStatus('Anslutningen till värden stängdes.','error');});
       conn.on('error',error=>{glog('GÄST: anslutningsfel '+(error&&(error.type||error.message)));setMultiStatus(`Anslutningsfel: ${error.message||'kunde inte ansluta'}`,'error');});

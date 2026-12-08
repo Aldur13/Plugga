@@ -22,3 +22,59 @@ body.multiplayer-active .control-panel{display:none}
 
 /* Inbäddad i Plugga (iframe) */
 .embedded .topbar{position:static;height:auto;min-height:56px}.embedded .footer{display:none}.embedded .page-wrap{padding-top:20px}
+
+
+/* v5.6 — quiz-first geography flow and touch-friendly mobile layout */
+.geo-start-screen{display:block;min-height:290px;padding:clamp(22px,4vw,36px);border:1px solid #e4e9f2;border-radius:17px;background:linear-gradient(135deg,#fff,#f2f5fc);box-shadow:var(--shadow)}
+.geo-start-icon{display:grid;place-items:center;width:47px;height:47px;border-radius:14px;background:#edf1ff;color:var(--blue);font-size:25px;margin-bottom:16px}
+.geo-start-screen h2{max-width:530px;font:800 clamp(23px,3vw,30px) Manrope;line-height:1.15;letter-spacing:-.04em;margin:4px 0 10px;color:#1b2948}
+.geo-start-screen>p:not(.eyebrow){max-width:540px;color:#8490a6;font-size:13px;line-height:1.7;margin:0}
+.geo-start-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.geo-start-steps span{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #e3e7f0;border-radius:9px;background:#fff;color:#5d6b87;font-size:11px;font-weight:700}
+.geo-start-steps b{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:#edf1ff;color:#4569f5}
+body:not(.solo-quiz-active):not(.multiplayer-active):not(.solo-results-active) .question-card,
+body:not(.solo-quiz-active):not(.multiplayer-active):not(.solo-results-active) .map-card,
+body:not(.solo-quiz-active):not(.multiplayer-active):not(.solo-results-active) #feedback-card,
+body:not(.solo-quiz-active):not(.multiplayer-active):not(.solo-results-active) #solo-summary{display:none!important}
+body.solo-quiz-active #geo-start-screen,body.multiplayer-active #geo-start-screen,body.solo-results-active #geo-start-screen{display:none}
+body.solo-results-active .question-card,body.solo-results-active .map-card,body.solo-results-active #feedback-card{display:none!important}
+body.solo-results-active #solo-summary{display:block!important}
+body.solo-quiz-active .question-card,body.solo-quiz-active .map-card,body.multiplayer-active .question-card,body.multiplayer-active .map-card{display:block}
+#start-solo,.primary-button,.secondary-button,.next-button,.tool-button{min-height:43px;touch-action:manipulation}
+.mode-option{min-height:82px;touch-action:manipulation}
+@media(max-width:740px){
+  .embedded .topbar{padding:9px 13px}
+  .embedded .topnav{gap:4px}
+  .embedded .nav-item{min-height:42px;padding:9px 11px}
+  .embedded .page-wrap{width:100%;padding:20px 12px 30px}
+  .embedded .intro-row h1{font-size:30px}
+  .embedded .quick-stats{display:flex;gap:16px}
+  .geo-start-screen{min-height:0;padding:23px 18px}
+  .geo-start-steps{display:grid;grid-template-columns:1fr;gap:7px}
+  .control-panel{padding:18px 15px}
+  .mode-option{min-height:70px}
+  #map{height:52vh;min-height:310px;max-height:520px}
+  .question-card{align-items:flex-start}
+  .timer-ring{width:55px;height:55px}
+  .feedback-card{flex-wrap:wrap}
+  .feedback-result{min-width:55%}
+  .score-total{margin-left:auto}
+  .next-button{width:100%}
+  .multi-card{padding:19px}
+  .multi-card .text-input,.multi-card .select-input{min-height:45px}
+}
+@media(max-width:420px){
+  .embedded .topbar-right{display:none}
+  .embedded .topnav{justify-content:space-between}
+  .embedded .nav-item{flex:1;padding:9px 4px;font-size:11px}
+  .embedded .page-wrap{padding-left:9px;padding-right:9px}
+  .embedded .intro-row h1{font-size:27px}
+  .embedded .question-card{gap:7px}
+  .embedded .question-main h2{font-size:16px}
+  .embedded #map{height:48vh;min-height:280px}
+  .embedded .map-topline{align-items:flex-start;gap:7px}
+  .embedded .map-tools .tool-button{padding:7px}
+  .embedded .map-tools .tool-button span{display:none}
+  .embedded .lobby-code{font-size:19px;letter-spacing:.1em}
+  .embedded .summary-rounds{grid-template-columns:1fr}
+}

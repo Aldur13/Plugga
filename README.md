@@ -2,6 +2,37 @@
 
 **Ny här?** Du behöver en AI-nyckel för att få svaren rättade. Så här skaffar du en gratis Groq-nyckel: [GROQ-NYCKEL.md](GROQ-NYCKEL.md).
 
+## Version 5.6 – språkspel, egna glosor och mobil geografi
+
+- **Egna språklistor.** Skapa ordlistor manuellt med två valfria språk, lägg till ordpar ett i taget och ta bort enskilda ord.
+- **Import / export.** Importera JSON med `name`, `language1`, `language2` och `cards`, eller textfiler med ett `Language 1#Language 2`-par per rad. Exportera egna listor som JSON.
+- **Språkspel.** Träna med glosförhör, Memory, bokstavsspelet Gissa ordet och Ord-race där du byter fil för att köra igenom rätt översättning.
+- **Geografi.** Kartan visas först när quizet startas. Resultatsidan kan gå tillbaka till inställningarna och kartan anpassar sig bättre till små skärmar.
+- **Mobil UI.** Flikar, knappar, gloskort, geografikarta och multiplayerformulär har större tryckytor och mobilanpassade layouter.
+- **Versionsmärkning.** Appens titel, hörnmärke och skript visar v5.6.
+
+### Språkimport – JSON-format
+
+```json
+{
+  "name": "Djur",
+  "language1": "Svenska",
+  "language2": "Tyska",
+  "cards": [
+    { "language1": "apa", "language2": "Affe" },
+    { "language1": "katt", "language2": "Katze" }
+  ]
+}
+```
+
+Det går även att importera en enkel textfil:
+
+```text
+apa#Affe
+katt#Katze
+hund#Hund
+```
+
 ## Version 5.5 – live inlämningsstatus och öppna AI-bedömningar
 
 - **Svarsrutor i Tävla.** Varje deltagare visas som en liten rundad rektangel. Den är grå tills värden har tagit emot ett ifyllt, låst svar och blir då grön. Statusen uppdateras live och skickas även med vid återanslutning. I laglägen blir lagets rutor gröna först när alla lagmedlemmar har godkänt det gemensamma svaret.
