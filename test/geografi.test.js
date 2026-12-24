@@ -46,3 +46,97 @@ test('Geografi view shares the Plugga v5.8 release badge and cache keys', () => 
   assert.match(html, /<span class=\"version-pill\">PLUGGA v5\.8<\/span>/);
   assert.match(html, /assets\/app\.js\?v=5\.8-/);
 });
+
+test('geography solo v5.8 wrapper calls the captured original round function', () => {
+  const app = read('geografi/assets/app.js');
+  assert.match(app, /const baseBeginSoloRound58 = beginSoloRound;/);
+  assert.match(app, /if\(!game\)return baseBeginSoloRound58\(\);/);
+  assert.match(app, /baseBeginSoloRound58\(\);/);
+});
+
+test('geography host rejects rooms above 30 players including the host', () => {
+  const app = read('geografi/assets/app.js');
+  assert.match(app, /const MAX_GEO_PLAYERS = 30;/);
+  assert.match(app, /state\.hostState\.players\.length >= MAX_GEO_PLAYERS/);
+  assert.match(app, /max 30 personer inklusive värden/);
+});
+
+test('Supabase geography transport routes a guest message to host and a host reply back', async () => {
+  const source = read('geografi/assets/rum-net.js');
+  const rooms = new Map();
+  const client = {
+    channel(topic) {
+      const handlers = new Map();
+      const channel = {
+        topic,
+        on(type, options, fn) {
+          handlers.set(type + ':' + options.event, fn);
+          return channel;
+        },
+        subscribe(callback) {
+          setTimeout(() => callback('SUBSCRIBED'), 0);
+          return channel;
+        },
+        track() { return Promise.resolve('ok'); },
+        send(message) {
+          const payload = message.payload;
+          for (const other of rooms.get(topic) || []) {
+            if (other !== channel) {
+              const handler = other.handlers.get('broadcast:' + message.event);
+              if (handler) setTimeout(() => handler({ payload }), 0);
+            }
+          }
+          return Promise.resolve('ok');
+        },
+        presenceState() { return {}; },
+        handlers,
+      };
+      if (!rooms.has(topic)) rooms.set(topic, []);
+      rooms.get(topic).push(channel);
+      return channel;
+    },
+    removeChannel(channel) {
+      const list = rooms.get(channel.topic) || [];
+      const next = list.filter(item => item !== channel);
+      rooms.set(channel.topic, next);
+      return Promise.resolve('ok');
+    }
+  };
+  const context = {
+    window: { supabase: { createClient: () => client } },
+    Math, Date, Map, Promise, setTimeout, clearTimeout, setInterval, clearInterval,
+  };
+  context.window.window = context.window;
+  vm.runInNewContext(source, context, { filename: 'rum-net.js' });
+  const host = new context.window.RumPeer('plugga-test-room');
+  let guest;
+  try {
+    const hostReady = new Promise((resolve, reject) => {
+      host.on('open', resolve);
+      setTimeout(() => reject(new Error('host subscription timeout')), 500);
+    });
+    await hostReady;
+    const hostReceived = new Promise((resolve, reject) => {
+      host.on('connection', conn => {
+        conn.on('data', data => {
+          resolve(data);
+          conn.send({ type: 'pong', ok: true });
+        });
+      });
+      setTimeout(() => reject(new Error('host message timeout')), 1000);
+    });
+    guest = new context.window.RumPeer();
+    const guestConnection = guest.connect('plugga-test-room');
+    const guestReceived = new Promise((resolve, reject) => {
+      guestConnection.on('open', () => guestConnection.send({ type: 'ping', value: 42 }));
+      guestConnection.on('data', resolve);
+      setTimeout(() => reject(new Error('guest reply timeout')), 1500);
+    });
+    assert.deepEqual(await hostReceived, { type: 'ping', value: 42 });
+    assert.deepEqual(await guestReceived, { type: 'pong', ok: true });
+  } finally {
+    if (guest) guest.destroy();
+    host.destroy();
+  }
+});
+
