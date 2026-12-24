@@ -1,4 +1,4 @@
-/* Plugga v5.8 – competition quality-of-life features.
+/* Plugga v6.0 – competition quality-of-life features.
    Built as a progressive extension: preserves the existing PeerJS/Supabase host-authoritative flow. */
 (function () {
   'use strict';
@@ -312,7 +312,7 @@
 
   injectStyles();
   window.PluggaV58 = {hash,seededShuffle,difficultyScore,filterDifficulty,parseQuestionRewrite,validateQuestionRewrite,buildTournamentBracket};
-  window.FLASHCARDS_VERSION='5.8';
-  const stamp=()=>{const badge=$('v41-badge');if(badge)badge.textContent='Plugga v5.8';document.title='Plugga v5.8 — plugga, tävla och skriv';};
+  window.FLASHCARDS_VERSION='6.0';
+  const stamp=()=>{const badge=$('v41-badge');if(badge)badge.textContent='Plugga v6.0';document.title='Plugga v6.0 — plugga, tävla och skriv';};
   stamp();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stamp,{once:true});
 })();
