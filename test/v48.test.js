@@ -48,12 +48,12 @@ function boot({ withSupabase } = {}) {
 
 const fakeConn = () => ({ open: true, sent: [], closed: false, send(m) { this.sent.push(m); }, close() { this.closed = true; } });
 
-test('version badge and title say v5.8', { skip: !JSDOM }, () => {
+test('version badge and title say v6.0', { skip: !JSDOM }, () => {
   const { w } = boot();
-  assert.equal(w.document.getElementById('v41-badge').textContent, 'Plugga v5.8');
-  assert.equal(w.document.title, 'Plugga v5.8 — plugga, tävla och skriv');
+  assert.equal(w.document.getElementById('v41-badge').textContent, 'Plugga v6.0');
+  assert.equal(w.document.title, 'Plugga v6.0 — plugga, tävla och skriv');
   assert.doesNotMatch(read('flashcards-v42-resume.js') + read('flashcards-v43-multijudge.js'), /Flashcards v4\.[23]'/);
-  assert.equal(w.FLASHCARDS_VERSION, '5.8');
+  assert.equal(w.FLASHCARDS_VERSION, '6.0');
 });
 
 test('game codes only use characters that cannot be confused, and tokens are long and random', { skip: !JSDOM }, () => {
@@ -206,7 +206,7 @@ test('the answer box markup tells players that pasting is off', () => {
   assert.match(read('index.html'), /Det går inte att klistra in text här/);
 });
 
-test('v5.5 status and v5.8 competition add-ons load after the language extension and are syntax checked in CI', () => {
+test('v5.5 status and v6.0 competition add-ons load after the language extension and are syntax checked in CI', () => {
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.ok(scripts.indexOf('flashcards-v55-tournament-status.js') < scripts.indexOf('sprak-v57.js'));
