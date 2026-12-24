@@ -148,3 +148,64 @@ test('Supabase geography transport routes a guest message to host and host reply
     host.destroy();
   }
 });
+
+
+test('Realtime adapter reports synchronous channel creation errors after listeners attach', async () => {
+  const context = {
+    window: {
+      supabase: {
+        createClient: () => ({
+          channel: () => { throw new Error('channel creation failed'); }
+        })
+      }
+    },
+    Math, Date, Map, Promise, setTimeout, clearTimeout, setInterval, clearInterval
+  };
+  context.window.window = context.window;
+  vm.runInNewContext(read('geografi/assets/rum-net.js'), context, { filename: 'rum-net.js' });
+  const peer = new context.window.RumPeer('plugga-sync-error-room');
+  try {
+    const error = await new Promise((resolve, reject) => {
+      peer.on('error', resolve);
+      setTimeout(() => reject(new Error('synchronous channel error was not reported')), 500);
+    });
+    assert.equal(error.type, 'network');
+    assert.match(error.message, /channel creation failed/);
+  } finally {
+    peer.destroy();
+  }
+});
+
+test('Realtime adapter treats resolved Presence error and timeout statuses as failures', async () => {
+  const context = {
+    window: {
+      supabase: {
+        createClient: () => ({
+          channel: () => {
+            const channel = {
+              on: () => channel,
+              subscribe: callback => { setTimeout(() => callback('SUBSCRIBED'), 0); return channel; },
+              track: () => Promise.resolve('timed out')
+            };
+            return channel;
+          },
+          removeChannel: () => Promise.resolve('ok')
+        })
+      }
+    },
+    Math, Date, Map, Promise, setTimeout, clearTimeout, setInterval, clearInterval
+  };
+  context.window.window = context.window;
+  vm.runInNewContext(read('geografi/assets/rum-net.js'), context, { filename: 'rum-net.js' });
+  const peer = new context.window.RumPeer('plugga-presence-error-room');
+  try {
+    const error = await new Promise((resolve, reject) => {
+      peer.on('error', resolve);
+      setTimeout(() => reject(new Error('Presence failure was not reported')), 500);
+    });
+    assert.equal(error.type, 'network');
+    assert.match(error.message, /presence status: timed out/);
+  } finally {
+    peer.destroy();
+  }
+});
