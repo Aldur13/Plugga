@@ -43,9 +43,9 @@ test('Tävla uses TURN servers and a short WebRTC timeout before falling back to
 
 test('Geografi view shares the Plugga v6.0 release badge and cache keys', () => {
   const html = fs.readFileSync(path.join(ROOT, 'geografi/index.html'), 'utf8');
-  assert.match(html, /<title>Plugga v5\.8 — Geografi<\/title>/);
-  assert.match(html, /<span class=\"version-pill\">PLUGGA v5\.8<\/span>/);
-  assert.match(html, /assets\/app\.js\?v=5\.8-/);
+  assert.match(html, /<title>Plugga v6\.0 — Geografi<\/title>/);
+  assert.match(html, /<span class=\"version-pill\">PLUGGA v6\.0<\/span>/);
+  assert.match(html, /assets\/app\.js\?v=6\.0-/);
 });
 
 test('geography solo v5.8 wrapper calls the captured original round function', () => {
