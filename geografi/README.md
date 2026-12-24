@@ -1,10 +1,22 @@
-# Plugga – Geografi (inbyggd i Plugga)
+# Plugga – Geografi
 
-Geografiappen ligger i mappen `geografi/` och visas i Plugga under fliken **Geografi** (i en ram). Den kan också öppnas direkt på `/geografi/`.
+Geography is a static sub-application in `geografi/`. It is exposed both from the Plugga navigation and directly at `https://aldur13.github.io/Plugga/geografi/`.
 
-- **Spellägen:** länder, huvudstäder, städer och regioner. Avståndspoäng 1–1 000: `round(1000 × e^(-km / 700))`.
-- **Multiplayer:** värd skapar ett rum med sex tecken, andra går med via koden (PeerJS, med TURN-servrar för svåra nätverk).
-- **Felsökning:** knappen **🐞 Logg** nere till vänster visar en detaljerad logg över anslutningen. Tryck *Kopiera* och skicka loggen vid problem.
-- **Utan externa bibliotek:** Leaflet, TopoJSON, PeerJS och landgränserna (`vendor/`) ligger i repot. Bara bakgrundskartan (OpenStreetMap) hämtas utifrån.
+## Features
 
-Regionlägets koordinater är ungefärliga och ska inte användas för navigering. Se `ATTRIBUTION.md` för källor och licenser.
+- **Quiz modes:** countries, capitals, cities and regions.
+- **Map data:** Leaflet and TopoJSON are bundled locally. Country polygons are read from `vendor/countries-50m.json`; the map intentionally has no labelled tile layer so it cannot reveal city/capital answers.
+- **Scoring:** distance-based scoring from 1 to 1,000 points: `round(1000 × e^(-km / 700))`. Exact country selections can earn 1,000 points.
+- **Solo modes:** Standard, Survival, Endless and Timed, with the time and life rules implemented in `assets/app.js`.
+- **Multiplayer:** a host creates a six-character room code. The geography multiplayer adapter is `assets/rum-net.js`, which uses Supabase Realtime Broadcast and Presence; it does not use PeerJS. Geography lobby admission is capped at 30 participants including the host.
+- **Diagnostics:** the in-app log shows connection events and can copy a diagnostic report.
+
+## Runtime dependencies and limitations
+
+Leaflet, TopoJSON and the country topology are committed under `vendor/`. The Supabase JavaScript client is loaded from jsDelivr, with an unpkg fallback. Multiplayer needs network access and a reachable Supabase Realtime service. A blocked or unavailable CDN/Supabase service means multiplayer cannot connect; map and solo behavior do not require a multiplayer room.
+
+The host browser remains authoritative and must stay open. This is not a server-authoritative game service: room messages use the public client key and client-side scoring. Do not treat client messages or scores as tamper-proof, and do not use this transport for sensitive data. The 30-participant limit is enforced by the host UI/code; it is not a verified capacity guarantee. Live performance at 30 players and five simultaneous rooms has not been load-tested.
+
+Geography multiplayer currently has no durable room service or host migration. A player disconnected from a geography match does not have the same explicit token-based recovery path documented for the main Tävla system.
+
+Region coordinates are approximate and must not be used for navigation. See `ATTRIBUTION.md` for data and library licenses.
