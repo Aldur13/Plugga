@@ -67,11 +67,11 @@ test('tournament bracket pairs seeded players and resolves a winner in each roun
   assert.equal(rounds[1][0].winner,'A');
 });
 
-test('v5.8 competition flow and all geography modes are included in the shipped page', () => {
+test('v6.0 competition flow and all geography modes are included in the shipped page', () => {
   const html=read('index.html');
   const app=read('geografi/assets/app.js');
   const geo=read('geografi/index.html');
-  assert.match(html,/flashcards-v58-tavla\.js\?v=5\.8-/);
+  assert.match(html,/flashcards-v58-tavla\.js\?v=6\.0-/);
   const addon=read('flashcards-v58-tavla.js');
   assert.match(addon,/id="v58-remix"/);
   assert.match(addon,/id="v58-daily"/);
