@@ -22,7 +22,7 @@
   function safeQuestionMarkup(value) {
     return escapeHtml(String(value || ''))
       .replace(/&lt;span&gt;/gi, '<span>')
-      .replace(/&lt;\\/span&gt;/gi, '</span>');
+      .replace(/&lt;\/span&gt;/gi, '</span>');
   }
   const showToast = (message) => {
     const node = $('toast'); node.textContent = message; node.classList.add('show');
