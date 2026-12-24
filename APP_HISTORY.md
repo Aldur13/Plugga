@@ -60,6 +60,7 @@ This timeline is reconstructed from the repository's available README, source fi
 - Added propagation of Supabase send/Presence/channel failures to the app's error handler and cleanup of failed Geography sessions.
 - Deferred transport error events so listeners can attach after construction; resolved Presence statuses other than `ok` now fail explicitly, channel error objects are retained, and repeated `SUBSCRIBED` callbacks do not reset app state.
 - Added regression tests for synchronous channel construction errors and resolved Presence timeout status. The latest CI run passed 154 tests with zero failures.
+- Escaped remote Geography question content before rendering, permitting only the existing plain `<span>` emphasis; added a regression test against HTML injection from room messages.
 - CI now packages the tracked v6.0 web source into a ZIP artifact on pushes to the audit branch.
 - Added a secondary CDN source for the Supabase JavaScript client, refreshed v6.0 web cache identifiers and updated Geography transport documentation.
 - Extended CI syntax checks to include `geografi/assets/rum-net.js`.
