@@ -352,6 +352,14 @@
       renderHostMulti();
     });
     state.peer.on('connection',connection=>{glog('VÄRD: inkommande anslutning från '+connection.peer);state.hostConnections.set(connection.peer,connection);wireHostConnection(connection);});
+    state.peer.on('connection-state',connectionState=>{
+      glog('VÄRD: Realtime-status '+connectionState.status+(connectionState.message?' – '+connectionState.message:''));
+      if(connectionState.status==='reconnecting')setMultiStatus('Tillfälligt avbrott. Försöker återansluta till spelrummet…','info');
+    });
+    state.peer.on('reconnected',()=>{
+      glog('VÄRD: Realtime återansluten');
+      if(state.multiRole==='host')broadcastHostState();
+    });
     state.peer.on('error',error=>{
       console.error('Geografi Realtime host error',error);glog('VÄRD: Realtime-FEL '+error.type+' – '+(error.message||''));
       clearMultiSession();
@@ -374,12 +382,18 @@
     try { await loadRealtimeTransport(); }
     catch(error){button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Kunde inte ladda multiplayerbiblioteket. Kontrollera internetanslutningen.','error');return;}
     glog('GÄST: går med i rum '+code+' som "'+name+'"'); state.multiRole='guest';state.roomCode=code;state.peer=new RumPeer();
+    state.peer.on('connection-state',connectionState=>{
+      glog('GÄST: Realtime-status '+connectionState.status+(connectionState.message?' – '+connectionState.message:''));
+      if(connectionState.status==='reconnecting')setMultiStatus('Tillfälligt avbrott. Försöker återansluta till värden…','info');
+    });
+    state.peer.on('reconnected',()=>glog('GÄST: Realtime återansluten'));
     state.peer.on('open',(pid)=>{
       glog('GÄST: Realtime-klient redo, id = '+pid+'. Ansluter till värden…');
       const conn=state.peer.connect(`pluggageo${code.toLowerCase()}`,{reliable:true,serialization:'json'});
       state.guestConnection=conn;
       conn.on('iceStateChanged',x=>glog('GÄST: ICE-status = '+x));
       conn.on('open',()=>{glog('GÄST: Realtime-kanal öppen – skickar join');conn.send({type:'join',name});button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Ansluten. Väntar på värdens matchstart…','ok');document.body.classList.add('multiplayer-active');openView('play');$('view-play').classList.add('is-running');});
+      conn.on('reconnected',()=>{glog('GÄST: återansluten – synkar spelaren med värden');conn.send({type:'join',name});});
       conn.on('data',message=>{glog('GÄST: fick '+(message&&message.type));handleGuestMessage(message);});
       conn.on('close',()=>{glog('GÄST: datakanal stängd');setMultiStatus('Anslutningen till värden stängdes.','error');});
       conn.on('error',error=>{glog('GÄST: anslutningsfel '+(error&&(error.type||error.message)));clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(realtimeErrorText(error),'error');});
@@ -391,10 +405,17 @@
   function handleHostMessage(peerId,message) {
     if(!message || !state.hostState) return;
     if(message.type==='join') {
+      const existingPlayer=state.hostState.players.find(item=>item.id===peerId);
+      if(existingPlayer){
+        existingPlayer.connected=true;
+        const {target,...publicState}=state.hostState;
+        state.hostConnections.get(peerId)?.send({type:'state',state:publicState});
+        broadcastHostState();renderHostMulti();return;
+      }
       if(state.hostState.phase!=='lobby'){const conn=state.hostConnections.get(peerId);conn?.send({type:'reject',reason:'Matchen har redan börjat.'});return;}
       const name=String(message.name||'Spelare').trim().slice(0,18)||'Spelare';
       if(state.hostState.players.length>=MAX_GEO_PLAYERS){state.hostConnections.get(peerId)?.send({type:'reject',reason:'Rummet är fullt (max 30 personer inklusive värden).'});return;}
-      if(!addMultiPlayerToHost(peerId,name)) {state.hostConnections.get(peerId)?.send({type:'reject',reason:'Namnet används redan i rummet.'});return;}
+      if(!addMultiPlayerToHost(peerId,name)) {state.hostConnections.get(peerId)?.send({type:'reject',reason:'Namnet används redan i rummet. Ändra spelarnamn och försök igen.'});return;}
       broadcastHostState();renderHostMulti();return;
     }
     if(message.type==='guess') {
