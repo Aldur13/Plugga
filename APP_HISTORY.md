@@ -9,7 +9,7 @@ This timeline is reconstructed from the repository's available README, source fi
 ## 2026-09-07 to 2026-09-08 – Shift to learning application and Plugga identity
 - The game was replaced with a flashcard-learning application focused on the Flodkulturerna study material.
 - A shared API-key pool with provider failover was added.
-- The repository was renamed from the earlier Flashcards project to Plugga. The history contains a commit explicitly matching the renamed repository.
+- Later commits changed the product branding to Plugga; the v5.0 branding change is recorded below. A repository-name transition also appears in the source history, but the available records do not establish its exact date relative to the product rebrand.
 
 ## 2026-11-21 to 2026-11-23 – Learning content, language and accounts
 - Geography study content was expanded with 66 questions about Earth's internal and external processes.
