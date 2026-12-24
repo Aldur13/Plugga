@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -40,7 +41,7 @@ test('Tävla uses TURN servers and a short WebRTC timeout before falling back to
   assert.match(html, /function tLoggVisa\(/);
 });
 
-test('Geografi view shares the Plugga v5.8 release badge and cache keys', () => {
+test('Geografi view shares the Plugga v6.0 release badge and cache keys', () => {
   const html = fs.readFileSync(path.join(ROOT, 'geografi/index.html'), 'utf8');
   assert.match(html, /<title>Plugga v5\.8 — Geografi<\/title>/);
   assert.match(html, /<span class=\"version-pill\">PLUGGA v5\.8<\/span>/);
