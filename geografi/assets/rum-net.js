@@ -14,9 +14,12 @@
     const me = isHost ? id : newId();
     const peer = emitter({});
     const conns = new Map();
-    let channel = null, timer = null, dead = false;
+    let channel = null, timer = null, dead = false, ready = false;
     const report = error => {
-      if (!dead) peer.emit('error', { type: 'network', message: error && error.message ? error.message : String(error || 'Realtime network error') });
+      if (dead) return;
+      const detail = { type: 'network', message: error && error.message ? error.message : String(error || 'Realtime network error') };
+      // Defer delivery so callers can attach their listeners immediately after construction.
+      Promise.resolve().then(() => { if (!dead) peer.emit('error', detail); });
     };
     const post = (to, kind, data) => {
       if (!channel || dead) return;
@@ -62,12 +65,22 @@
         const state = channel && channel.presenceState();
         if (!state || !state[key]) drop(key);
       });
-      channel.subscribe(status => {
+      channel.subscribe((status, error) => {
         if (dead) return;
         if (status === 'SUBSCRIBED') {
-          Promise.resolve(channel.track({ host: isHost })).then(() => { if (!dead) onReady(); }).catch(report);
+          Promise.resolve().then(() => channel.track({ host: isHost })).then(presenceStatus => {
+            if (dead) return;
+            if (presenceStatus !== 'ok') {
+              report(new Error('Supabase Realtime presence status: ' + presenceStatus));
+              return;
+            }
+            // Supabase may report SUBSCRIBED again after reconnecting. Do not reset app state.
+            if (ready) return;
+            ready = true;
+            onReady();
+          }).catch(report);
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-          report(new Error('Supabase Realtime channel status: ' + status));
+          report(error || new Error('Supabase Realtime channel status: ' + status));
         }
       });
     }
