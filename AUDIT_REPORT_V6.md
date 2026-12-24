@@ -140,7 +140,7 @@ A website in Chrome/Samsung Browser is not a native Android build. No APK/AAB wa
 |---|---|
 | Baseline CI before branch changes | Green at `a7bd4d9`; see [Actions run](https://github.com/Aldur13/Plugga/actions/runs/51640979882) |
 | Baseline Pages deployment | Green at `a7bd4d9`; see [Pages run](https://github.com/Aldur13/Plugga/actions/runs/51640968713) |
-| v6.0 branch CI | Green at head `6f23a866`; 152/152 `npm test` tests passed, account/storage regressions passed, Supabase Edge Function type-check passed, and production JavaScript syntax checks passed. [Branch run](https://github.com/Aldur13/Plugga/actions/runs/51646085419) |
+| v6.0 branch CI | Green at head `325bdd412d0a`; 154/154 `npm test` tests passed, account/storage regressions passed, both Supabase Edge Functions type-checked, all listed production JavaScript syntax checks passed, and geography data validation passed. [Latest branch run](https://github.com/Aldur13/Plugga/actions/runs/51646708669) |
 | Geography solo round in a real browser | Not run |
 | Geography Supabase adapter with mock channels | Added as an automated test; depends on branch CI execution |
 | Real Supabase host/guest test | Not run |
@@ -165,3 +165,26 @@ A website in Chrome/Samsung Browser is not a native Android build. No APK/AAB wa
 ## Release disposition
 
 The branch contains targeted, source-backed v6.0 web fixes and expanded automated coverage. It should be treated as a **review candidate**, not as proof that all requested Android, live multiplayer, load, security and browser acceptance criteria are complete.
+
+
+## Follow-up hardening after the initial audit
+
+A focused review of the Supabase Realtime adapter found two additional failure cases:
+
+- The Supabase Presence `track()` method can resolve to a status such as `error` or `timed out`, not only reject its Promise. The previous adapter treated every resolved value as success. The v6.0 branch now accepts only `ok` and reports other resolved statuses as transport errors.
+- Channel construction can throw synchronously while a new transport object is being created, before the application registers its `error` listener. Error delivery is now deferred to the next microtask, preserving the failure for listeners attached immediately after construction.
+- The channel status error object is included in reported errors, and a repeated `SUBSCRIBED` callback cannot rerun the adapter's ready callback and reset application state.
+
+Automated tests cover the constructor failure and a resolved Presence timeout. The mock transport test also covers bidirectional guest/host data events. Supabase Realtime's published implementation documents the Presence response status values; these tests still do not replace a real connection to the deployed Supabase project.
+
+## Final branch CI evidence
+
+At commit `325bdd412d0a`, GitHub Actions completed successfully:
+- `npm test`: 154 tests, 154 passed, 0 failed.
+- `npm run test:account`: completed successfully.
+- Deno type-checks completed for `sambanova-proxy` and `api-keys-vault`.
+- Production JavaScript syntax checks completed, including Geography's `rum-net.js`.
+- Geography data check: 131 countries, 196 city/capital points, 108 region points.
+- The source archive is generated as a GitHub Actions artifact on pushes to `v6.0-audit-fixes`; the artifact is a ZIP of tracked repository content, not an Android package.
+
+No interactive browser, live two-device Supabase session, Android emulator/device, or load test was run.
