@@ -14,37 +14,39 @@ test('Plugga has a Geografi tab that loads geografi/ in a frame', () => {
   assert.match(html, /src="geografi\/index\.html"/);
 });
 
-test('every local geography asset exists and Supabase has a secondary CDN', () => {
+test('local Geography assets exist and the Supabase CDN has a secondary source', () => {
   const html = read('geografi/index.html');
   const refs = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]);
-  for (const r of refs) {
-    if (/^https?:/.test(r)) continue;
-    assert.ok(fs.existsSync(path.join(ROOT, 'geografi', r.split('?')[0])), 'missing ' + r);
+  for (const ref of refs) {
+    if (/^https?:/.test(ref)) continue;
+    assert.ok(fs.existsSync(path.join(ROOT, 'geografi', ref.split('?')[0])), 'missing ' + ref);
   }
-  assert.match(html, /cdn\\.jsdelivr\\.net\\/npm\\/@supabase\\\/supabase-js@2/);\n  assert.match(html, /unpkg\\.com\\\/@supabase\\\/supabase-js@2/);
+  assert.match(html, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/);
+  assert.match(html, /unpkg\.com\/@supabase\/supabase-js@2/);
   assert.ok(fs.existsSync(path.join(ROOT, 'geografi/vendor/countries-50m.json')));
 });
 
-test('geografi multiplayer uses Supabase Realtime rooms and writes to the debug log', () => {
+test('Geography multiplayer is wired to the Supabase Realtime adapter', () => {
   const app = read('geografi/assets/app.js');
   const log = read('geografi/assets/felsok-logg.js');
   assert.match(app, /new RumPeer\(peerId\)/);
   assert.match(app, /new RumPeer\(\)/);
+  assert.match(app, /loadRealtimeTransport/);
   assert.ok(log.includes('glog'));
   assert.match(app, /vendor\/countries-50m\.json/);
 });
 
-test('Tävla uses TURN servers and a short WebRTC timeout before falling back to Realtime', () => {
+test('Tävla keeps its independent PeerJS TURN and Realtime fallback flow', () => {
   const html = read('index.html');
   assert.match(html, /turn:eu-0\.turn\.peerjs\.com:3478/);
   assert.match(html, /if\(state\.retries>=1\)\{if\(tRealtimeJoin\(state\)\)return;\}/);
   assert.match(html, /function tLoggVisa\(/);
 });
 
-test('Geografi view shares the Plugga v6.0 release badge and cache keys', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'geografi/index.html'), 'utf8');
+test('Geography ships consistent Plugga v6.0 metadata and cache keys', () => {
+  const html = read('geografi/index.html');
   assert.match(html, /<title>Plugga v6\.0 — Geografi<\/title>/);
-  assert.match(html, /<span class=\"version-pill\">PLUGGA v6\.0<\/span>/);
+  assert.match(html, /<span class="version-pill">PLUGGA v6\.0<\/span>/);
   assert.match(html, /assets\/app\.js\?v=6\.0-/);
 });
 
@@ -62,7 +64,7 @@ test('geography host rejects rooms above 30 players including the host', () => {
   assert.match(app, /max 30 personer inklusive värden/);
 });
 
-test('Supabase geography transport routes a guest message to host and a host reply back', async () => {
+test('Supabase geography transport routes a guest message to host and host reply back', async () => {
   const source = read('geografi/assets/rum-net.js');
   const rooms = new Map();
   const client = {
@@ -70,6 +72,7 @@ test('Supabase geography transport routes a guest message to host and a host rep
       const handlers = new Map();
       const channel = {
         topic,
+        handlers,
         on(type, options, fn) {
           handlers.set(type + ':' + options.event, fn);
           return channel;
@@ -89,34 +92,33 @@ test('Supabase geography transport routes a guest message to host and a host rep
           }
           return Promise.resolve('ok');
         },
-        presenceState() { return {}; },
-        handlers,
+        presenceState() { return {}; }
       };
       if (!rooms.has(topic)) rooms.set(topic, []);
       rooms.get(topic).push(channel);
       return channel;
     },
     removeChannel(channel) {
-      const list = rooms.get(channel.topic) || [];
-      const next = list.filter(item => item !== channel);
-      rooms.set(channel.topic, next);
+      const channels = rooms.get(channel.topic) || [];
+      rooms.set(channel.topic, channels.filter(item => item !== channel));
       return Promise.resolve('ok');
     }
   };
   const context = {
     window: { supabase: { createClient: () => client } },
-    Math, Date, Map, Promise, setTimeout, clearTimeout, setInterval, clearInterval,
+    Math, Date, Map, Promise, setTimeout, clearTimeout, setInterval, clearInterval
   };
   context.window.window = context.window;
   vm.runInNewContext(source, context, { filename: 'rum-net.js' });
+
   const host = new context.window.RumPeer('plugga-test-room');
   let guest;
   try {
-    const hostReady = new Promise((resolve, reject) => {
+    await new Promise((resolve, reject) => {
       host.on('open', resolve);
       setTimeout(() => reject(new Error('host subscription timeout')), 500);
     });
-    await hostReady;
+
     const hostReceived = new Promise((resolve, reject) => {
       host.on('connection', conn => {
         conn.on('data', data => {
@@ -126,6 +128,7 @@ test('Supabase geography transport routes a guest message to host and a host rep
       });
       setTimeout(() => reject(new Error('host message timeout')), 1000);
     });
+
     guest = new context.window.RumPeer();
     const guestConnection = guest.connect('plugga-test-room');
     const guestReceived = new Promise((resolve, reject) => {
@@ -133,11 +136,15 @@ test('Supabase geography transport routes a guest message to host and a host rep
       guestConnection.on('data', resolve);
       setTimeout(() => reject(new Error('guest reply timeout')), 1500);
     });
-    assert.deepEqual(await hostReceived, { type: 'ping', value: 42 });
-    assert.deepEqual(await guestReceived, { type: 'pong', ok: true });
+
+    const ping = await hostReceived;
+    assert.equal(ping.type, 'ping');
+    assert.equal(ping.value, 42);
+    const pong = await guestReceived;
+    assert.equal(pong.type, 'pong');
+    assert.equal(pong.ok, true);
   } finally {
     if (guest) guest.destroy();
     host.destroy();
   }
 });
-
