@@ -14,14 +14,14 @@ test('Plugga has a Geografi tab that loads geografi/ in a frame', () => {
   assert.match(html, /src="geografi\/index\.html"/);
 });
 
-test('every local file referenced by geografi/index.html exists and no CDN is required', () => {
+test('every local geography asset exists and Supabase has a secondary CDN', () => {
   const html = read('geografi/index.html');
   const refs = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]);
   for (const r of refs) {
     if (/^https?:/.test(r)) continue;
     assert.ok(fs.existsSync(path.join(ROOT, 'geografi', r.split('?')[0])), 'missing ' + r);
   }
-  assert.doesNotMatch(html, /unpkg\.com/);
+  assert.match(html, /cdn\\.jsdelivr\\.net\\/npm\\/@supabase\\\/supabase-js@2/);\n  assert.match(html, /unpkg\\.com\\\/@supabase\\\/supabase-js@2/);
   assert.ok(fs.existsSync(path.join(ROOT, 'geografi/vendor/countries-50m.json')));
 });
 
