@@ -28,3 +28,5 @@ body.multiplayer-active .control-panel{display:none}
 #view-play:not(.is-running) .game-layout{grid-template-columns:minmax(0,1fr)}
 #view-play.is-running .map-column{display:block}
 @media(max-width:740px){#view-play:not(.is-running) .game-layout{grid-template-columns:1fr}}
+
+.leaflet-container{background:#b9d7ea}

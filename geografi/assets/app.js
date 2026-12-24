@@ -41,9 +41,7 @@
       return;
     }
     state.map = L.map('map',{worldCopyJump:true,minZoom:2,zoomControl:true,preferCanvas:true}).setView([20,5],2);
-    state.tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-    }).addTo(state.map);
+    // Ingen OpenStreetMap-bakgrund: den skriver ut städer och huvudstäder, alltså facit.
     state.map.on('click', event => handleMapGuess(event.latlng,null));
     $('reset-map').addEventListener('click', resetMapView);
     loadCountryShapes();
@@ -58,7 +56,7 @@
       const geojson = topojson.feature(topology,topology.objects.countries);
       state.countryFeatures = geojson.features;
       state.countryLayer = L.geoJSON(geojson,{
-        style: () => ({color:'#879bb8',weight:.65,opacity:.8,fillColor:'#ffffff',fillOpacity:.22}),
+        style: () => ({color:'#879bb8',weight:.65,opacity:.8,fillColor:'#f4f1e8',fillOpacity:1}),
         onEachFeature: (feature,layer) => {
           layer.on('mouseover', () => layer.setStyle({fillColor:'#8ea6ff',fillOpacity:.55,weight:1.1}));
           layer.on('mouseout', () => state.countryLayer.resetStyle(layer));
@@ -72,7 +70,7 @@
     } catch (error) {
       console.warn('Kunde inte ladda landsgränser:',error);
       setConnectionLabel('Kartgränser offline',false);
-      showToast('Bakgrundskartan fungerar, men landsgränserna kunde inte hämtas.');
+      showToast('Kartan kunde inte hämtas. Ladda om sidan.');
     }
   }
 
