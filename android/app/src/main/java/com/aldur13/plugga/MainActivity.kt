@@ -1,14 +1,18 @@
 package com.aldur13.plugga
 
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
-import android.view.View
 import android.webkit.CookieManager
+import android.webkit.PermissionRequest
 import android.webkit.SslErrorHandler
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -20,6 +24,8 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingAudioRequest: PermissionRequest? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,7 +71,67 @@ class MainActivity : Activity() {
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
 
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView,
+                filePathCallback: ValueCallback<Array<Uri>>,
+                fileChooserParams: FileChooserParams
+            ): Boolean {
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = filePathCallback
+
+                val acceptedTypes = fileChooserParams.acceptTypes
+                    .filter { it.isNotBlank() && it != "*/*" }
+                    .distinct()
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = if (acceptedTypes.size == 1) acceptedTypes[0] else "*/*"
+                    if (acceptedTypes.size > 1) {
+                        putExtra(Intent.EXTRA_MIME_TYPES, acceptedTypes.toTypedArray())
+                    }
+                    putExtra(
+                        Intent.EXTRA_ALLOW_MULTIPLE,
+                        fileChooserParams.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+                    )
+                }
+
+                return try {
+                    startActivityForResult(
+                        Intent.createChooser(intent, "Välj fil"),
+                        FILE_CHOOSER_REQUEST
+                    )
+                    true
+                } catch (_: ActivityNotFoundException) {
+                    fileChooserCallback?.onReceiveValue(null)
+                    fileChooserCallback = null
+                    false
+                }
+            }
+
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val requestsAudio = request.resources.contains(
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                )
+                if (!SitePolicy.isAllowedOrigin(request.origin.toString()) || !requestsAudio) {
+                    request.deny()
+                    return
+                }
+
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                } else {
+                    pendingAudioRequest?.deny()
+                    pendingAudioRequest = request
+                    requestPermissions(
+                        arrayOf(Manifest.permission.RECORD_AUDIO),
+                        AUDIO_PERMISSION_REQUEST
+                    )
+                }
+            }
+        }
+
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView,
@@ -120,6 +186,45 @@ class MainActivity : Activity() {
         }
     }
 
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != FILE_CHOOSER_REQUEST) return
+
+        val callback = fileChooserCallback ?: return
+        fileChooserCallback = null
+        val results = when {
+            resultCode != RESULT_OK -> null
+            data?.clipData != null -> Array(data.clipData!!.itemCount) { index ->
+                data.clipData!!.getItemAt(index).uri
+            }
+            data?.data != null -> arrayOf(data.data!!)
+            else -> null
+        }
+        callback.onReceiveValue(results)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != AUDIO_PERMISSION_REQUEST) return
+
+        val request = pendingAudioRequest ?: return
+        pendingAudioRequest = null
+        val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        if (granted && SitePolicy.isAllowedOrigin(request.origin.toString()) &&
+            request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+        ) {
+            request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+        } else {
+            request.deny()
+        }
+    }
+
     private fun showOfflinePage() {
         val html = """
             <!doctype html>
@@ -159,6 +264,10 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingAudioRequest?.deny()
+        pendingAudioRequest = null
+        fileChooserCallback?.onReceiveValue(null)
+        fileChooserCallback = null
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.webChromeClient = null
@@ -171,5 +280,7 @@ class MainActivity : Activity() {
 
     companion object {
         const val HOME_URL = "https://aldur13.github.io/Plugga/"
+        private const val FILE_CHOOSER_REQUEST = 4101
+        private const val AUDIO_PERMISSION_REQUEST = 4102
     }
 }
