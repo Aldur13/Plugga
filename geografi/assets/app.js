@@ -526,7 +526,7 @@
     $('round-label').textContent=g.phase==='lobby'?'LOBBY':g.phase==='finished'?'SLUTRESULTAT':`RUNDA ${g.round} AV ${g.rounds}`;
     document.querySelector('.live-tag').innerHTML='<i></i> MULTI';
     if(g.phase==='play'){
-      $('question-title').innerHTML=g.question;$('question-subtitle').textContent=state.multiGuessLocked?'Du har svarat. Vänta på de andra.':'Klicka på kartan innan tiden tar slut.';
+      $('question-title').innerHTML=safeQuestionMarkup(g.question);$('question-subtitle').textContent=state.multiGuessLocked?'Du har svarat. Vänta på de andra.':'Klicka på kartan innan tiden tar slut.';
       $('map-instruction').textContent=state.multiGuessLocked?'Din gissning är låst':'Placera din markör på kartan';
       $('timer-ring').classList.toggle('urgent',((g.deadline-Date.now())/1000)<=5);
     } else if(g.phase==='reveal'){
