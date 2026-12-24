@@ -176,7 +176,7 @@ test('Realtime adapter reports synchronous channel creation errors after listene
   }
 });
 
-test('Realtime adapter treats resolved Presence error and timeout statuses as failures', async () => {
+test('Realtime adapter retries a resolved Presence timeout instead of ending the room immediately', async () => {
   const context = {
     window: {
       supabase: {
@@ -198,13 +198,18 @@ test('Realtime adapter treats resolved Presence error and timeout statuses as fa
   context.window.window = context.window;
   vm.runInNewContext(read('geografi/assets/rum-net.js'), context, { filename: 'rum-net.js' });
   const peer = new context.window.RumPeer('plugga-presence-error-room');
+  let errorCount = 0;
   try {
-    const error = await new Promise((resolve, reject) => {
-      peer.on('error', resolve);
-      setTimeout(() => reject(new Error('Presence failure was not reported')), 500);
+    const state = await new Promise((resolve, reject) => {
+      peer.on('connection-state', value => {
+        if (value.status === 'reconnecting') resolve(value);
+      });
+      peer.on('error', () => { errorCount++; });
+      setTimeout(() => reject(new Error('Presence retry state was not reported')), 500);
     });
-    assert.equal(error.type, 'network');
-    assert.match(error.message, /presence status: timed out/);
+    assert.equal(state.status, 'reconnecting');
+    assert.match(state.message, /presence status: timed out/);
+    assert.equal(errorCount, 0, 'transient Presence failure must not end the room immediately');
   } finally {
     peer.destroy();
   }

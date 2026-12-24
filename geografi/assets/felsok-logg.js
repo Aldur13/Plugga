@@ -14,7 +14,9 @@
   function miljo() {
     return ['Webbläsare: ' + navigator.userAgent, 'Online: ' + navigator.onLine, 'Sida: ' + location.href,
       'I ram (iframe): ' + (window.self !== window.top), 'WebRTC: ' + (typeof RTCPeerConnection !== 'undefined'),
-      'PeerJS laddat: ' + (typeof Peer !== 'undefined'), 'Leaflet laddat: ' + (typeof L !== 'undefined'),
+      'PeerJS laddat: ' + (typeof Peer !== 'undefined') + ' (används inte av Geografi)',
+      'Supabase JS laddat: ' + (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function'),
+      'WebSocket laddat: ' + (typeof WebSocket !== 'undefined'), 'Leaflet laddat: ' + (typeof L !== 'undefined'),
       'TopoJSON laddat: ' + (typeof topojson !== 'undefined'),
       'Anslutningstyp: ' + ((navigator.connection && navigator.connection.effectiveType) || 'okänd'),
       'Tid: ' + new Date().toString()].join('\n');

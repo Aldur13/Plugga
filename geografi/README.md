@@ -17,6 +17,6 @@ Leaflet, TopoJSON and the country topology are committed under `vendor/`. The Su
 
 The host browser remains authoritative and must stay open. This is not a server-authoritative game service: room messages use the public client key and client-side scoring. Do not treat client messages or scores as tamper-proof, and do not use this transport for sensitive data. The 30-participant limit is enforced by the host UI/code; it is not a verified capacity guarantee. Live performance at 30 players and five simultaneous rooms has not been load-tested.
 
-Geography multiplayer currently has no durable room service or host migration. A player disconnected from a geography match does not have the same explicit token-based recovery path documented for the main Tävla system.
+Geography multiplayer has no durable room service or host migration. The Realtime client now waits up to 30 seconds for Supabase's automatic channel reconnect before ending a room, and a guest that reconnects resends its join message so the host can restore that player's live connection. A long outage, disabled Realtime service, invalid project configuration or blocked WebSocket connection still prevents multiplayer from working.
 
 Region coordinates are approximate and must not be used for navigation. See `ATTRIBUTION.md` for data and library licenses.
