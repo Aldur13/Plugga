@@ -50,7 +50,20 @@ jobs:
           node --check flashcards-v55-tournament-status.js
           node --check flashcards-v58-tavla.js
           node --check sprak-v57.js
+          node --check geografi/assets/rum-net.js
           node --check geografi/assets/app.js
           node --check geografi/assets/felsok-logg.js
           node --check geografi/assets/geo-data.js
           node geografi/tests/data-check.js
+
+      - name: Package Plugga v6.0 source
+        if: github.event_name == 'push' && github.ref == 'refs/heads/v6.0-audit-fixes'
+        run: git archive --format=zip --prefix=Plugga-v6.0/ HEAD -o "$RUNNER_TEMP/Plugga-v6.0-source.zip"
+      - name: Upload Plugga v6.0 source archive
+        if: github.event_name == 'push' && github.ref == 'refs/heads/v6.0-audit-fixes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Plugga-v6.0-source
+          path: ${{ runner.temp }}/Plugga-v6.0-source.zip
+          if-no-files-found: error
+          retention-days: 30

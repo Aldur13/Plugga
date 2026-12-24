@@ -45,11 +45,11 @@ function tSkickaProgress() {
 
 // Keep the corner badge and page title in sync with the current release.
 (function stampPlugga57() {
-  window.FLASHCARDS_VERSION = '5.8';
+  window.FLASHCARDS_VERSION = '6.0';
   const stamp = () => {
     const badge = document.getElementById('v41-badge');
-    if (badge) badge.textContent = 'Flashcards v5.8';
-    document.title = 'Flashcards v5.8 — plugga, tävla och skriv';
+    if (badge) badge.textContent = 'Flashcards v6.0';
+    document.title = 'Flashcards v6.0 — plugga, tävla och skriv';
   };
   stamp();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp, { once:true });

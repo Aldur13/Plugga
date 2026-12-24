@@ -5,9 +5,9 @@
   const $ = (id) => document.getElementById(id);
   const MODE_NAMES = {countries:'Länder',capitals:'Huvudstäder',cities:'Städer',regions:'Regioner'};
   const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const MAX_GEO_PLAYERS = 30;
   const WORLD_TOPO_URL = 'vendor/countries-50m.json';
   const glog = (m) => { try { window.glog && window.glog(m); } catch (_) {} };
-  const peerOpts = () => (window.geoPeerOptions ? window.geoPeerOptions() : {});
   const state = {
     selectedMode:'countries', selectedScope:'world', map:null, countryLayer:null, countryFeatures:[],
     solo:null, soloTimer:null, multiRole:null, peer:null, hostState:null, remoteState:null,
@@ -18,6 +18,12 @@
 
   const normalise = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  // Geography room messages come from another browser session. Allow only the plain emphasis span.
+  function safeQuestionMarkup(value) {
+    return escapeHtml(String(value || ''))
+      .replace(/&lt;span&gt;/gi, '<span>')
+      .replace(/&lt;\/span&gt;/gi, '</span>');
+  }
   const showToast = (message) => {
     const node = $('toast'); node.textContent = message; node.classList.add('show');
     clearTimeout(showToast.timeout); showToast.timeout = setTimeout(() => node.classList.remove('show'), 2600);
@@ -302,14 +308,14 @@
     document.body.classList.remove('multiplayer-active'); $('multi-game-banner').classList.add('hidden');
     clearMarkers();
   }
-  function loadPeerLibrary() {
+  function loadRealtimeTransport() {
     return window.supabase && window.RumPeer ? Promise.resolve() : Promise.reject(new Error('Supabase laddades inte'));
   }
   function setMultiBanner(html) {
     const node=$('multi-game-banner'); node.innerHTML=html; node.classList.remove('hidden');
   }
   function addMultiPlayerToHost(peerId,name) {
-    if (!state.hostState || state.hostState.phase!=='lobby') return false;
+    if (!state.hostState || state.hostState.phase!=='lobby' || state.hostState.players.length >= MAX_GEO_PLAYERS) return false;
     if (state.hostState.players.some(player=>normalise(player.name)===normalise(name))) return false;
     state.hostState.players.push({id:peerId,name:String(name||'Spelare').slice(0,18),score:0,connected:true,hasGuessed:false,lastPoints:0,lastDistance:null,guess:null});
     return true;
@@ -335,7 +341,7 @@
     try { glog('VÄRD: skapar rum '+code); state.peer=new RumPeer(peerId); }
     catch(error){button.disabled=false;button.innerHTML='Skapa rum <span>→</span>';setMultiStatus(error.message,'error');return;}
     state.peer.on('open',(pid)=>{
-      glog('VÄRD: signalservern OK, id = '+pid);
+      glog('VÄRD: Supabase Realtime ansluten, id = '+pid);
       state.hostState={phase:'lobby',code,mode:$('multi-mode').value,scope:$('multi-scope').value,rounds:Number($('multi-rounds').value),time:Number($('multi-time').value),round:0,deadline:0,question:'Väntar på spelare',players:[{id:'HOST',name,score:0,connected:true,hasGuessed:false,lastPoints:0,lastDistance:null,guess:null}],reveal:null};
       button.disabled=false;button.innerHTML='Skapa rum <span>→</span>';
       setMultiStatus('Rummet är öppet. Dela spelkoden med dina vänner.','ok');
@@ -347,20 +353,17 @@
     });
     state.peer.on('connection',connection=>{glog('VÄRD: inkommande anslutning från '+connection.peer);state.hostConnections.set(connection.peer,connection);wireHostConnection(connection);});
     state.peer.on('error',error=>{
-      console.error('PeerJS host error',error);glog('VÄRD: PeerJS-FEL '+error.type+' – '+(error.message||''));
-      setMultiStatus(peerErrorText(error),'error');
-      if (!state.hostState) state.multiRole=null;
+      console.error('Geografi Realtime host error',error);glog('VÄRD: Realtime-FEL '+error.type+' – '+(error.message||''));
+      clearMultiSession();
       button.disabled=false;button.innerHTML='Skapa rum <span>→</span>';
-      if(error.type==='unavailable-id') showToast('Spelkoden krockade. Försök skapa ett nytt rum.');
+      setMultiStatus(realtimeErrorText(error),'error');
     });
   }
 
-  function peerErrorText(error) {
-    if(error.type==='unavailable-id') return 'Den slumpade spelkoden används redan. Försök skapa ett nytt rum.';
-    if(error.type==='peer-unavailable') return 'Hittade ingen värd med den koden. Kontrollera koden och att värdens flik fortfarande är öppen.';
-    if(error.type==='network'||error.type==='server-error') return 'Anslutningen till spelservern misslyckades. Kontrollera nätet och försök igen.';
-    if(error.type==='browser-incompatible') return 'Webbläsaren stöder inte den anslutning som multiplayer behöver.';
-    return `Multiplayerfel: ${error.message||error.type||'okänt fel'}`;
+  function realtimeErrorText(error) {
+    const detail=String(error?.message||'').trim();
+    if(error?.type==='network') return 'Supabase Realtime kunde inte slutföra anslutningen eller skicka ett meddelande.'+(detail?' '+detail:'');
+    return `Multiplayerfel: ${detail||error?.type||'okänt fel'}`;
   }
 
   async function guestJoinRoom() {
@@ -368,21 +371,21 @@
     const name=($('join-name').value.trim()||'Spelare').slice(0,18);
     if(code.length!==6){setMultiStatus('Spelkoden ska innehålla sex tecken.','error');return;}
     clearMultiSession(); const button=$('join-room'); button.disabled=true;button.textContent='Ansluter…';
-    try { await loadPeerLibrary(); }
+    try { await loadRealtimeTransport(); }
     catch(error){button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Kunde inte ladda multiplayerbiblioteket. Kontrollera internetanslutningen.','error');return;}
     glog('GÄST: går med i rum '+code+' som "'+name+'"'); state.multiRole='guest';state.roomCode=code;state.peer=new RumPeer();
     state.peer.on('open',(pid)=>{
-      glog('GÄST: signalservern OK, id = '+pid+'. Ansluter till värden…');
+      glog('GÄST: Realtime-klient redo, id = '+pid+'. Ansluter till värden…');
       const conn=state.peer.connect(`pluggageo${code.toLowerCase()}`,{reliable:true,serialization:'json'});
       state.guestConnection=conn;
       conn.on('iceStateChanged',x=>glog('GÄST: ICE-status = '+x));
-      conn.on('open',()=>{glog('GÄST: datakanal ÖPPEN – skickar join');conn.send({type:'join',name});button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Ansluten. Väntar på värdens matchstart…','ok');document.body.classList.add('multiplayer-active');openView('play');$('view-play').classList.add('is-running');});
+      conn.on('open',()=>{glog('GÄST: Realtime-kanal öppen – skickar join');conn.send({type:'join',name});button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Ansluten. Väntar på värdens matchstart…','ok');document.body.classList.add('multiplayer-active');openView('play');$('view-play').classList.add('is-running');});
       conn.on('data',message=>{glog('GÄST: fick '+(message&&message.type));handleGuestMessage(message);});
       conn.on('close',()=>{glog('GÄST: datakanal stängd');setMultiStatus('Anslutningen till värden stängdes.','error');});
-      conn.on('error',error=>{glog('GÄST: anslutningsfel '+(error&&(error.type||error.message)));setMultiStatus(`Anslutningsfel: ${error.message||'kunde inte ansluta'}`,'error');});
+      conn.on('error',error=>{glog('GÄST: anslutningsfel '+(error&&(error.type||error.message)));clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(realtimeErrorText(error),'error');});
       setTimeout(()=>{if(!conn.open){clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Hittade ingen värd med den koden. Kontrollera koden och att värdens flik fortfarande är öppen.','error');}},9000);
     });
-    state.peer.on('error',error=>{state.multiRole=null;button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(peerErrorText(error),'error');});
+    state.peer.on('error',error=>{clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(realtimeErrorText(error),'error');});
   }
 
   function handleHostMessage(peerId,message) {
@@ -390,6 +393,7 @@
     if(message.type==='join') {
       if(state.hostState.phase!=='lobby'){const conn=state.hostConnections.get(peerId);conn?.send({type:'reject',reason:'Matchen har redan börjat.'});return;}
       const name=String(message.name||'Spelare').trim().slice(0,18)||'Spelare';
+      if(state.hostState.players.length>=MAX_GEO_PLAYERS){state.hostConnections.get(peerId)?.send({type:'reject',reason:'Rummet är fullt (max 30 personer inklusive värden).'});return;}
       if(!addMultiPlayerToHost(peerId,name)) {state.hostConnections.get(peerId)?.send({type:'reject',reason:'Namnet används redan i rummet.'});return;}
       broadcastHostState();renderHostMulti();return;
     }
@@ -455,7 +459,7 @@
     g.round+=1;g.phase='play';g.target=target;g.deadline=Date.now()+g.time*1000;g.question=makePrompt(target,g.mode).title;g.reveal=null;
     g.players.forEach(p=>{p.hasGuessed=false;p.lastPoints=0;p.lastDistance=null;p.guess=null;});
     clearMarkers();updateTimer(g.time,false);$('round-label').textContent=`RUNDA ${g.round} AV ${g.rounds}`;document.querySelector('.live-tag').innerHTML='<i></i> MULTI';
-    $('question-title').innerHTML=g.question;$('question-subtitle').textContent='Klicka på kartan innan tiden tar slut.';$('map-instruction').textContent='Din gissning skickas till värden och låses.';
+    $('question-title').innerHTML=safeQuestionMarkup(g.question);$('question-subtitle').textContent='Klicka på kartan innan tiden tar slut.';$('map-instruction').textContent='Din gissning skickas till värden och låses.';
     broadcastHostState();renderHostMulti();
     clearInterval(state.multiTimer);
     state.multiTimer=setInterval(()=>{
@@ -522,7 +526,7 @@
     $('round-label').textContent=g.phase==='lobby'?'LOBBY':g.phase==='finished'?'SLUTRESULTAT':`RUNDA ${g.round} AV ${g.rounds}`;
     document.querySelector('.live-tag').innerHTML='<i></i> MULTI';
     if(g.phase==='play'){
-      $('question-title').innerHTML=g.question;$('question-subtitle').textContent=state.multiGuessLocked?'Du har svarat. Vänta på de andra.':'Klicka på kartan innan tiden tar slut.';
+      $('question-title').innerHTML=safeQuestionMarkup(g.question);$('question-subtitle').textContent=state.multiGuessLocked?'Du har svarat. Vänta på de andra.':'Klicka på kartan innan tiden tar slut.';
       $('map-instruction').textContent=state.multiGuessLocked?'Din gissning är låst':'Placera din markör på kartan';
       $('timer-ring').classList.toggle('urgent',((g.deadline-Date.now())/1000)<=5);
     } else if(g.phase==='reveal'){
@@ -560,7 +564,7 @@
   document.querySelectorAll('.mode-option').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
   $('map-scope').addEventListener('change',event=>setScope(event.target.value));
   $('start-solo').addEventListener('click',startSolo);
-  $('create-room').addEventListener('click',async()=>{try{await loadPeerLibrary();hostCreateRoom();}catch(error){setMultiStatus('Kunde inte ladda multiplayerbiblioteket. Kontrollera internetanslutningen.','error');}});
+  $('create-room').addEventListener('click',async()=>{try{await loadRealtimeTransport();hostCreateRoom();}catch(error){setMultiStatus('Kunde inte ladda multiplayerbiblioteket. Kontrollera internetanslutningen.','error');}});
   $('join-room').addEventListener('click',guestJoinRoom);
   $('join-code').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
   $('multi-scope').addEventListener('change',()=>{});
@@ -578,7 +582,7 @@
 
 
   // -------------------------- Geography modes v5.8 --------------------------
-  const baseBeginSolo58 = beginSoloRound;
+  const baseBeginSoloRound58 = beginSoloRound;
   const baseFinishSoloRound58 = finishSoloRound;
   const baseFinishSoloGame58 = finishSoloGame;
   const baseStartHostMatch58 = startHostMatch;
