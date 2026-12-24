@@ -2,6 +2,20 @@
 
 **Ny här?** Du behöver en AI-nyckel för att få svaren rättade. Så här skaffar du en gratis Groq-nyckel: [GROQ-NYCKEL.md](GROQ-NYCKEL.md).
 
+## Version 6.0 – granskningskandidat för webbappen
+
+Den separata granskningsgrenen `v6.0-audit-fixes` innehåller riktade stabilitetsfixar och tester. Detta är ännu inte en komplett Android-release.
+
+- **Geografi – rättad solo-start.** Den ursprungliga `beginSoloRound`-funktionen fångas nu under samma namn som v5.8-överlagringen anropar. Det åtgärdar ett verifierat `ReferenceError` som stoppade solo-omgångar.
+- **Geografi – Realtime-diagnostik.** Multiplayeradaptern använder Supabase Realtime, inte PeerJS. CDN-reservkälla och felhantering för Realtime-sändning och Presence har lagts till. Anslutningsfel städar nu upp den lokala sessionen och visas i gränssnittet.
+- **Geografi – rumskapacitet.** Värden avvisar nya deltagare när rummet når 30 personer inklusive värden. Detta är en klientbaserad deltagargräns, inte ett lasttest eller en garanti om kapacitet.
+- **Regressionstester.** Geografitesterna kontrollerar nu den exakta funktionsreferensen, 30-personersgränsen och ett simulerat meddelandeflöde båda vägarna genom Realtime-adaptern. CI syntaxkontrollerar även `rum-net.js`.
+- **Versionsmärkning och dokumentation.** Webbappen och geografi använder v6.0-etiketter/cache-ID:n; geografidokumentationen beskriver den faktiska Realtime-transporten och dess begränsningar.
+
+**Viktiga begränsningar:** Realtime-rum är fortfarande värdauktoritativa i webbläsaren, inte serverauktoritativa. Geografimultiplayer saknar varaktig serverbaserad rumshantering, värdmigrering och en verifierad tokenbaserad återanslutningsprocess. Den offentliga klientnyckeln är avsedd att finnas i webbläsaren; den gör inte spelmeddelanden eller poäng manipulationssäkra. 30 spelare och fem samtidiga matcher har inte lasttestats.
+
+**Android:** Den här repository-versionen innehåller webbkälla men ingen native Android-app, Android-manifest eller Gradle-projekt. Följaktligen finns det ingen APK/AAB eller Android-version att bygga från detta repo. Webbplatsen kan köras i en Android-webbläsare, men det ersätter inte test eller leverans av en native-app.
+
 ## Version 5.8 – tävlingar, AI-frågor och nya geografispel
 
 - **Tävla – nya frågor med skyddsnät.** Värden kan aktivera försiktiga AI-omformuleringar. AI:n instrueras att bevara samma fakta, svar, namn, siffror och svårighetsgrad. Om den inte kan föreslå en säker variant används originalfrågan. Värden kan överklaga en konstig variant; alla deltagare (även värden) röstar och originalet återställs först när minst hälften röstat ja. Omröstningen pausar frågetiden.
