@@ -11,7 +11,7 @@ Den separata granskningsgrenen `v6.0-audit-fixes` innehåller riktade stabilitet
 - **Geografi – rumskapacitet.** Värden avvisar nya deltagare när rummet når 30 personer inklusive värden. Detta är en klientbaserad deltagargräns, inte ett lasttest eller en garanti om kapacitet.
 - **Regressionstester.** Geografitesterna kontrollerar den exakta funktionsreferensen, 30-personersgränsen, simulerad tvåvägskommunikation och fel vid kanalinitiering/Presence-timeout. CI syntaxkontrollerar även `rum-net.js`.
 - **Säkrare Geography-frågor.** Gästappen HTML-kodar fjärrfrågor och tillåter endast enkel `<span>`-markering; annan markup behandlas som text. Ett regressionsprov kontrollerar att attribut och taggar inte tolkas.
-- **CI-resultat.** Senaste verifierade körningen på v6.0-grenen: 154 tester godkända, 0 underkända; konto-/lagringsregressioner, Supabase Edge Function-typkontroll, JavaScript-syntax och geografi-data kontrollerade.
+- **CI-resultat.** Senaste verifierade körningen på v6.0-grenen: 155 tester godkända, 0 underkända; konto-/lagringsregressioner, Supabase Edge Function-typkontroll, JavaScript-syntax och geografi-data kontrollerade.
 - **Källarkiv.** CI skapar ett ZIP-artefakt för hela spårade webbprojektet på v6.0-grenen. Det innehåller inte någon native Android-app.
 - **Versionsmärkning och dokumentation.** Webbappen och geografi använder v6.0-etiketter/cache-ID:n; geografidokumentationen beskriver den faktiska Realtime-transporten och dess begränsningar.
 

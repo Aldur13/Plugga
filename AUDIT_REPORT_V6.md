@@ -140,7 +140,7 @@ A website in Chrome/Samsung Browser is not a native Android build. No APK/AAB wa
 |---|---|
 | Baseline CI before branch changes | Green at `a7bd4d9`; see [Actions run](https://github.com/Aldur13/Plugga/actions/runs/51640979882) |
 | Baseline Pages deployment | Green at `a7bd4d9`; see [Pages run](https://github.com/Aldur13/Plugga/actions/runs/51640968713) |
-| v6.0 branch CI | Green at head `325bdd412d0a`; 154/154 `npm test` tests passed, account/storage regressions passed, both Supabase Edge Functions type-checked, all listed production JavaScript syntax checks passed, and geography data validation passed. [Latest branch run](https://github.com/Aldur13/Plugga/actions/runs/51646708669) |
+| v6.0 branch CI | Green at head `b0f1828f5b82`; 155/155 `npm test` tests passed, account/storage regressions passed, both Supabase Edge Functions type-checked, all listed production JavaScript syntax checks passed, and geography data validation passed. [Latest branch run](https://github.com/Aldur13/Plugga/actions/runs/51646708669) |
 | Geography solo round in a real browser | Not run |
 | Geography Supabase adapter with mock channels | Added as an automated test; depends on branch CI execution |
 | Real Supabase host/guest test | Not run |
