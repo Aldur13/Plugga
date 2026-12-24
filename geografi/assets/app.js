@@ -348,19 +348,16 @@
     state.peer.on('connection',connection=>{glog('VÄRD: inkommande anslutning från '+connection.peer);state.hostConnections.set(connection.peer,connection);wireHostConnection(connection);});
     state.peer.on('error',error=>{
       console.error('Geografi Realtime host error',error);glog('VÄRD: Realtime-FEL '+error.type+' – '+(error.message||''));
-      setMultiStatus(realtimeErrorText(error),'error');
-      if (!state.hostState) state.multiRole=null;
+      clearMultiSession();
       button.disabled=false;button.innerHTML='Skapa rum <span>→</span>';
-      if(error.type==='unavailable-id') showToast('Spelkoden krockade. Försök skapa ett nytt rum.');
+      setMultiStatus(realtimeErrorText(error),'error');
     });
   }
 
   function realtimeErrorText(error) {
-    if(error.type==='unavailable-id') return 'Den slumpade spelkoden används redan. Försök skapa ett nytt rum.';
-    if(error.type==='peer-unavailable') return 'Hittade ingen värd med den koden. Kontrollera koden och att värdens flik fortfarande är öppen.';
-    if(error.type==='network'||error.type==='server-error') return 'Anslutningen till spelservern misslyckades. Kontrollera nätet och försök igen.';
-    if(error.type==='browser-incompatible') return 'Webbläsaren stöder inte den anslutning som multiplayer behöver.';
-    return `Multiplayerfel: ${error.message||error.type||'okänt fel'}`;
+    const detail=String(error?.message||'').trim();
+    if(error?.type==='network') return 'Supabase Realtime kunde inte slutföra anslutningen eller skicka ett meddelande.'+(detail?' '+detail:'');
+    return `Multiplayerfel: ${detail||error?.type||'okänt fel'}`;
   }
 
   async function guestJoinRoom() {
@@ -379,10 +376,10 @@
       conn.on('open',()=>{glog('GÄST: Realtime-kanal öppen – skickar join');conn.send({type:'join',name});button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Ansluten. Väntar på värdens matchstart…','ok');document.body.classList.add('multiplayer-active');openView('play');$('view-play').classList.add('is-running');});
       conn.on('data',message=>{glog('GÄST: fick '+(message&&message.type));handleGuestMessage(message);});
       conn.on('close',()=>{glog('GÄST: datakanal stängd');setMultiStatus('Anslutningen till värden stängdes.','error');});
-      conn.on('error',error=>{glog('GÄST: anslutningsfel '+(error&&(error.type||error.message)));setMultiStatus(`Anslutningsfel: ${error.message||'kunde inte ansluta'}`,'error');});
+      conn.on('error',error=>{glog('GÄST: anslutningsfel '+(error&&(error.type||error.message)));clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(realtimeErrorText(error),'error');});
       setTimeout(()=>{if(!conn.open){clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Hittade ingen värd med den koden. Kontrollera koden och att värdens flik fortfarande är öppen.','error');}},9000);
     });
-    state.peer.on('error',error=>{state.multiRole=null;button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(realtimeErrorText(error),'error');});
+    state.peer.on('error',error=>{clearMultiSession();button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus(realtimeErrorText(error),'error');});
   }
 
   function handleHostMessage(peerId,message) {
