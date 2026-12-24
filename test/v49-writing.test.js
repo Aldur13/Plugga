@@ -88,7 +88,7 @@ test('the app loads Writing mode under the v6.0 release and provides a standalon
   assert.equal(w.FLASHCARDS_VERSION,'6.0');
   assert.ok(w.document.getElementById('m-skriv'));
   assert.ok(w.document.getElementById('modSkriv'));
-  assert.match(w.document.title,/v5\.8/);
+  assert.match(w.document.title,/v6\.0/);
   w.document.getElementById('m-skriv').click();
   assert.equal(w.document.getElementById('modSkriv').style.display,'block');
   assert.ok(w.document.getElementById('v49-topic'));
