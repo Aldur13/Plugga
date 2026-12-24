@@ -140,7 +140,7 @@ A website in Chrome/Samsung Browser is not a native Android build. No APK/AAB wa
 |---|---|
 | Baseline CI before branch changes | Green at `a7bd4d9`; see [Actions run](https://github.com/Aldur13/Plugga/actions/runs/51640979882) |
 | Baseline Pages deployment | Green at `a7bd4d9`; see [Pages run](https://github.com/Aldur13/Plugga/actions/runs/51640968713) |
-| v6.0 branch CI | Green at head `9f821d1fa791`; 155/155 `npm test` tests passed, account/storage regressions passed, both Supabase Edge Functions type-checked, all listed production JavaScript syntax checks passed, and geography data validation passed. [Latest branch run](https://github.com/Aldur13/Plugga/actions/runs/51647433092) |
+| v6.0 branch CI | Green at head `fe0609986ea3`; 155/155 `npm test` tests passed, account/storage regressions passed, both Supabase Edge Functions type-checked, all listed production JavaScript syntax checks passed, and geography data validation passed. [Latest branch run](https://github.com/Aldur13/Plugga/actions/runs/51647705790) |
 | Geography solo round in a real browser | Not run |
 | Geography Supabase adapter with mock channels | Added as an automated test; depends on branch CI execution |
 | Real Supabase host/guest test | Not run |
@@ -179,8 +179,8 @@ Automated tests cover the constructor failure and a resolved Presence timeout. T
 
 ## Final branch CI evidence
 
-At commit `325bdd412d0a`, GitHub Actions completed successfully:
-- `npm test`: 154 tests, 154 passed, 0 failed.
+At commit `fe0609986ea3`, GitHub Actions completed successfully:
+- `npm test`: 155 tests, 155 passed, 0 failed.
 - `npm run test:account`: completed successfully.
 - Deno type-checks completed for `sambanova-proxy` and `api-keys-vault`.
 - Production JavaScript syntax checks completed, including Geography's `rum-net.js`.
