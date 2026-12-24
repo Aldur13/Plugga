@@ -18,7 +18,7 @@ This is **not** a fully native rewrite and it is **not an offline-capable copy**
 - Package: `com.aldur13.plugga`.
 - Version: 6.0 (versionCode 600).
 
-The WebView enables JavaScript and DOM storage because the website requires them. Local file/content access and cleartext HTTP are disabled; mixed content is blocked; Safe Browsing is enabled. Only HTTPS URLs under the published Plugga path remain inside the WebView. Other HTTP(S) links open in the external browser. SSL certificate errors are never bypassed.
+The WebView enables JavaScript and DOM storage because the website requires them. Local file/content access and cleartext HTTP are disabled; mixed content is blocked; Safe Browsing is enabled. Only HTTPS URLs under the published Plugga path remain inside the WebView. Other HTTP(S) links open in the external browser. SSL certificate errors are never bypassed. File imports use the Android document picker. Pronunciation practice can request microphone access only from the trusted Plugga origin, through Android's runtime permission prompt; camera and geolocation permissions are not granted.
 
 ## Build locally
 
