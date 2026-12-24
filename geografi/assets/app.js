@@ -18,6 +18,12 @@
 
   const normalise = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  // Geography room messages come from another browser session. Allow only the plain emphasis span.
+  function safeQuestionMarkup(value) {
+    return escapeHtml(String(value || ''))
+      .replace(/&lt;span&gt;/gi, '<span>')
+      .replace(/&lt;\\/span&gt;/gi, '</span>');
+  }
   const showToast = (message) => {
     const node = $('toast'); node.textContent = message; node.classList.add('show');
     clearTimeout(showToast.timeout); showToast.timeout = setTimeout(() => node.classList.remove('show'), 2600);
@@ -453,7 +459,7 @@
     g.round+=1;g.phase='play';g.target=target;g.deadline=Date.now()+g.time*1000;g.question=makePrompt(target,g.mode).title;g.reveal=null;
     g.players.forEach(p=>{p.hasGuessed=false;p.lastPoints=0;p.lastDistance=null;p.guess=null;});
     clearMarkers();updateTimer(g.time,false);$('round-label').textContent=`RUNDA ${g.round} AV ${g.rounds}`;document.querySelector('.live-tag').innerHTML='<i></i> MULTI';
-    $('question-title').innerHTML=g.question;$('question-subtitle').textContent='Klicka på kartan innan tiden tar slut.';$('map-instruction').textContent='Din gissning skickas till värden och låses.';
+    $('question-title').innerHTML=safeQuestionMarkup(g.question);$('question-subtitle').textContent='Klicka på kartan innan tiden tar slut.';$('map-instruction').textContent='Din gissning skickas till värden och låses.';
     broadcastHostState();renderHostMulti();
     clearInterval(state.multiTimer);
     state.multiTimer=setInterval(()=>{
