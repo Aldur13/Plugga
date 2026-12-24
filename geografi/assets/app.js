@@ -41,9 +41,7 @@
       return;
     }
     state.map = L.map('map',{worldCopyJump:true,minZoom:2,zoomControl:true,preferCanvas:true}).setView([20,5],2);
-    state.tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-    }).addTo(state.map);
+    // Ingen OpenStreetMap-bakgrund: den skriver ut städer och huvudstäder, alltså facit.
     state.map.on('click', event => handleMapGuess(event.latlng,null));
     $('reset-map').addEventListener('click', resetMapView);
     loadCountryShapes();
@@ -58,7 +56,7 @@
       const geojson = topojson.feature(topology,topology.objects.countries);
       state.countryFeatures = geojson.features;
       state.countryLayer = L.geoJSON(geojson,{
-        style: () => ({color:'#879bb8',weight:.65,opacity:.8,fillColor:'#ffffff',fillOpacity:.22}),
+        style: () => ({color:'#879bb8',weight:.65,opacity:.8,fillColor:'#f4f1e8',fillOpacity:1}),
         onEachFeature: (feature,layer) => {
           layer.on('mouseover', () => layer.setStyle({fillColor:'#8ea6ff',fillOpacity:.55,weight:1.1}));
           layer.on('mouseout', () => state.countryLayer.resetStyle(layer));
@@ -72,7 +70,7 @@
     } catch (error) {
       console.warn('Kunde inte ladda landsgränser:',error);
       setConnectionLabel('Kartgränser offline',false);
-      showToast('Bakgrundskartan fungerar, men landsgränserna kunde inte hämtas.');
+      showToast('Kartan kunde inte hämtas. Ladda om sidan.');
     }
   }
 
@@ -305,13 +303,7 @@
     clearMarkers();
   }
   function loadPeerLibrary() {
-    if (window.Peer) return Promise.resolve();
-    return new Promise((resolve,reject)=>{
-      const script=document.createElement('script'); script.src='vendor/peerjs.min.js';
-      script.onload=()=>window.Peer?resolve():reject(new Error('PeerJS laddades inte'));
-      script.onerror=()=>reject(new Error('PeerJS kunde inte hämtas'));
-      document.head.appendChild(script);
-    });
+    return window.supabase && window.RumPeer ? Promise.resolve() : Promise.reject(new Error('Supabase laddades inte'));
   }
   function setMultiBanner(html) {
     const node=$('multi-game-banner'); node.innerHTML=html; node.classList.remove('hidden');
@@ -334,13 +326,13 @@
     connection.on('error',error=>console.warn('Peeranslutning:',error));
   }
   function hostCreateRoom() {
-    if (!window.Peer) { setMultiStatus('Multiplayerbiblioteket är inte laddat. Kontrollera nätanslutningen.','error'); return; }
+    if (!window.supabase || !window.RumPeer) { setMultiStatus('Multiplayerbiblioteket är inte laddat. Kontrollera nätanslutningen.','error'); return; }
     clearMultiSession();
     const button=$('create-room'); button.disabled=true; button.textContent='Skapar rum…';
     const name=($('host-name').value.trim()||'Värd').slice(0,18);
     const code=makeRoomCode(); state.roomCode=code; state.multiRole='host';
     const peerId=`pluggageo${code.toLowerCase()}`;
-    try { glog('VÄRD: skapar rum '+code); state.peer=new Peer(peerId,peerOpts()); }
+    try { glog('VÄRD: skapar rum '+code); state.peer=new RumPeer(peerId); }
     catch(error){button.disabled=false;button.innerHTML='Skapa rum <span>→</span>';setMultiStatus(error.message,'error');return;}
     state.peer.on('open',(pid)=>{
       glog('VÄRD: signalservern OK, id = '+pid);
@@ -366,7 +358,7 @@
   function peerErrorText(error) {
     if(error.type==='unavailable-id') return 'Den slumpade spelkoden används redan. Försök skapa ett nytt rum.';
     if(error.type==='peer-unavailable') return 'Hittade ingen värd med den koden. Kontrollera koden och att värdens flik fortfarande är öppen.';
-    if(error.type==='network'||error.type==='server-error') return 'Anslutningen till PeerJS signaleringsserver misslyckades. Kontrollera nätet och försök igen.';
+    if(error.type==='network'||error.type==='server-error') return 'Anslutningen till spelservern misslyckades. Kontrollera nätet och försök igen.';
     if(error.type==='browser-incompatible') return 'Webbläsaren stöder inte den anslutning som multiplayer behöver.';
     return `Multiplayerfel: ${error.message||error.type||'okänt fel'}`;
   }
@@ -378,7 +370,7 @@
     clearMultiSession(); const button=$('join-room'); button.disabled=true;button.textContent='Ansluter…';
     try { await loadPeerLibrary(); }
     catch(error){button.disabled=false;button.innerHTML='Gå med i rum <span>→</span>';setMultiStatus('Kunde inte ladda multiplayerbiblioteket. Kontrollera internetanslutningen.','error');return;}
-    glog('GÄST: går med i rum '+code+' som "'+name+'"'); state.multiRole='guest';state.roomCode=code;state.peer=new Peer(peerOpts());
+    glog('GÄST: går med i rum '+code+' som "'+name+'"'); state.multiRole='guest';state.roomCode=code;state.peer=new RumPeer();
     state.peer.on('open',(pid)=>{
       glog('GÄST: signalservern OK, id = '+pid+'. Ansluter till värden…');
       const conn=state.peer.connect(`pluggageo${code.toLowerCase()}`,{reliable:true,serialization:'json'});
