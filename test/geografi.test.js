@@ -213,15 +213,15 @@ test('Realtime adapter treats resolved Presence error and timeout statuses as fa
 
 test('Geography guest question HTML permits only plain span emphasis', () => {
   const app = read('geografi/assets/app.js');
-  const helper = app.match(/function safeQuestionMarkup\\(value\\) \\{[\\s\\S]*?\\n  \\}/);
+  const helper = app.match(/function safeQuestionMarkup\(value\) \{[\s\S]*?\n  \}/);
   assert.ok(helper, 'safe question renderer exists');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const context = { escapeHtml };
-  vm.runInNewContext(helper[0] + '\\nthis.safeQuestionMarkup = safeQuestionMarkup;', context);
+  vm.runInNewContext(helper[0] + '\nthis.safeQuestionMarkup = safeQuestionMarkup;', context);
   assert.equal(
     context.safeQuestionMarkup('<span>Japan</span><img src=x onerror=alert(1)>'),
     '<span>Japan</span>&lt;img src=x onerror=alert(1)&gt;'
   );
-  assert.match(app, /innerHTML=safeQuestionMarkup\\(g\\.question\\)/);
-  assert.doesNotMatch(app, /innerHTML=g\\.question/);
+  assert.match(app, /innerHTML=safeQuestionMarkup\(g\.question\)/);
+  assert.doesNotMatch(app, /innerHTML=g\.question/);
 });
