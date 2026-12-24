@@ -188,3 +188,8 @@ At commit `325bdd412d0a`, GitHub Actions completed successfully:
 - The source archive is generated as a GitHub Actions artifact on pushes to `v6.0-audit-fixes`; the artifact is a ZIP of tracked repository content, not an Android package.
 
 No interactive browser, live two-device Supabase session, Android emulator/device, or load test was run.
+
+
+## Additional untrusted-content protection
+
+The Geography guest renderer previously assigned the host-supplied question string directly to `innerHTML`. Because room messages cross a browser/network trust boundary, the v6.0 candidate now HTML-escapes the full value and restores only the exact empty-attribute `<span>` and `</span>` tags used for emphasis. Other tags and attributes remain encoded text. A regression test executes the renderer against an image tag with an event-handler attribute and confirms that it remains escaped. This is a focused fix for the remote Geography question field, not a claim that every dynamic HTML sink across the large inline web application has undergone a full sanitizer review.
