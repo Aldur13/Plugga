@@ -165,7 +165,8 @@
         });
     }
 
-    function join(room, onReady) {
+    function join(room, callback) {
+      if (typeof callback === 'function') onReady = callback;
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
         setTimeout(() => report(new Error('Supabase JavaScript client is unavailable')));
         return;
