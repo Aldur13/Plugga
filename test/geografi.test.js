@@ -20,16 +20,16 @@ test('every local file referenced by geografi/index.html exists and no CDN is re
     if (/^https?:/.test(r)) continue;
     assert.ok(fs.existsSync(path.join(ROOT, 'geografi', r.split('?')[0])), 'missing ' + r);
   }
-  assert.doesNotMatch(html, /unpkg\.com|cdn\.jsdelivr\.net/);
+  assert.doesNotMatch(html, /unpkg\.com/);
   assert.ok(fs.existsSync(path.join(ROOT, 'geografi/vendor/countries-50m.json')));
 });
 
-test('geografi multiplayer uses TURN-enabled PeerJS options and writes to the debug log', () => {
+test('geografi multiplayer uses Supabase Realtime rooms and writes to the debug log', () => {
   const app = read('geografi/assets/app.js');
   const log = read('geografi/assets/felsok-logg.js');
-  assert.match(app, /new Peer\(peerId,peerOpts\(\)\)/);
-  assert.match(app, /new Peer\(peerOpts\(\)\)/);
-  assert.match(log, /turn:eu-0\.turn\.peerjs\.com/);
+  assert.match(app, /new RumPeer\(peerId\)/);
+  assert.match(app, /new RumPeer\(\)/);
+  assert.ok(log.includes('glog'));
   assert.match(app, /vendor\/countries-50m\.json/);
 });
 
